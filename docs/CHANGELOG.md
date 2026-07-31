@@ -9,7 +9,8 @@ menor.
 - validada la suite completa en Chromium, Firefox, WebKit y perfil móvil: 81
   pruebas pasaron y 15 omisiones previstas, sin fallos;
 - validada la carga local del catálogo: 100 páginas y 30 búsquedas con 0
-  errores.
+  errores;
+- publicada la entrega inicial del repositorio compartido en la rama `main`.
 
 ## 2026-07-31 — Productos complementarios en el carrito
 

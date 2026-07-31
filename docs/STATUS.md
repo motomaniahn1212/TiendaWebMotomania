@@ -36,7 +36,7 @@
 | MySQL/SQL Server/CDN reales     | no ejecutado                                                        |
 | despliegue/Hostinger            | no ejecutado                                                        |
 | backup/restore                  | no ejecutado                                                        |
-| entrega Git                     | P1 pendiente hasta commit, remoto y rama protegida                  |
+| entrega Git                     | repositorio compartido publicado en `main`; protección pendiente  |
 
 Estas cifras son evidencia de una ejecución local de la versión candidata, no
 métricas de producción ni aprobación para publicar. Las nueve alertas de
