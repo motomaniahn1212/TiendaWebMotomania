@@ -1,0 +1,9 @@
+{
+  "name": "motomania-honduras",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Catálogo y asistente virtual de Motomanía Honduras",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

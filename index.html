@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Motomanía Honduras | Cascos y accesorios para moto</title>
+  <meta name="description" content="Cascos, llantas, guantes, repuestos y accesorios para motociclistas en Honduras. Cotiza por WhatsApp y recibe en todo el país.">
+  <meta name="theme-color" content="#050505">
+  <meta property="og:title" content="Motomanía Honduras — Viví la ruta">
+  <meta property="og:description" content="Equipamiento y accesorios para tu moto con envíos a toda Honduras.">
+  <meta property="og:image" content="og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="bot.css">
+</head>
+<body>
+  <div class="topbar"><span>🇭🇳 TIENDA 100% HONDUREÑA</span><span>ENVÍOS A TODO EL PAÍS</span><a href="https://wa.me/50488126870" target="_blank">ASESORÍA POR WHATSAPP</a></div>
+
+  <header class="header">
+    <a class="brand" href="index.html" aria-label="Motomanía inicio"><span class="brand-logo" aria-hidden="true"></span></a>
+    <button class="menu-button" id="menuToggle" type="button" aria-label="Abrir menú" aria-expanded="false"><b></b><b></b><b></b></button>
+    <div class="search-desktop">
+      <input id="searchInput" type="search" placeholder="¿Qué necesitás para tu moto?" aria-label="Buscar productos">
+      <button id="searchToggle" type="button" aria-label="Buscar">⌕</button>
+    </div>
+    <nav class="desktop-nav" aria-label="Navegación">
+      <a href="#productos">Productos</a><a href="#compatibilidad">Para tu moto</a><a class="nav-wholesale" href="#mayoreo">Mayoreo</a><a href="#ubicacion">Ubicación</a>
+    </nav>
+    <button class="cart-button" id="cartOpen" type="button" aria-label="Abrir carrito, 0 productos">
+      <span class="cart-icon" aria-hidden="true"></span>
+      <span class="cart-label">MI CARRITO</span>
+      <span class="cart-count" id="cartCount" aria-live="polite" aria-label="0 productos en el carrito">0</span>
+    </button>
+  </header>
+
+  <nav class="mobile-nav" id="mobileNav">
+    <div class="mobile-search"><input id="mobileSearch" type="search" placeholder="Buscar cascos, guantes..."></div>
+    <a href="#productos">Productos</a><a href="#compatibilidad">Para tu moto</a><a class="nav-wholesale" href="#mayoreo">Solicitud mayorista</a><a href="#ubicacion">Ubicación</a>
+  </nav>
+  <div class="search-panel" id="searchPanel"><button id="searchClose" type="button">Cerrar</button></div>
+
+  <main>
+    <section class="hero" id="inicio">
+      <img src="https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1200&q=88" srcset="https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=720&q=84 720w, https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1200&q=88 1200w, https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1800&q=90 1800w" sizes="100vw" alt="Motociclista listo para recorrer Honduras" fetchpriority="high" decoding="async">
+      <div class="hero-shade"></div>
+      <div class="hero-lines" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <p>TODO PARA TU MOTO</p>
+        <h1>¿QUÉ LE HACE FALTA<br><em>A TU MOTO?</em></h1>
+        <span>Explora miles de productos para equiparla como se merece.</span>
+        <a href="#productos">COMPRAR AHORA <b>→</b></a>
+      </div>
+      <div class="hero-stamp"><strong>+500</strong><span>RIDERS<br>EQUIPADOS</span></div>
+    </section>
+
+    <section class="benefits">
+      <div><b>01</b><span><strong>ENVÍOS NACIONALES</strong>Recibí tu pedido en cualquier parte de Honduras</span></div>
+      <div><b>02</b><span><strong>ATENCIÓN REAL</strong>Te ayudamos a elegir la talla y el equipo correcto</span></div>
+      <div><b>03</b><span><strong>COMPRA CONFIABLE</strong>Confirmá existencia y pedido directo por WhatsApp</span></div>
+    </section>
+
+    <section class="bike-finder" id="compatibilidad">
+      <div class="bike-finder-copy">
+        <small>ENCONTRÁ LO CORRECTO A LA PRIMERA</small>
+        <h2><span>¿QUÉ MOTO</span><i>TENÉS?</i></h2>
+        <p>Contanos qué moto usás y qué estás buscando. Un asesor verificará compatibilidad antes de que hagás tu compra.</p>
+        <div class="finder-benefits">
+          <span><b>✓</b> Evitá comprar piezas incorrectas</span>
+          <span><b>✓</b> Recibí recomendaciones para tu modelo</span>
+          <span><b>✓</b> Confirmá existencia por WhatsApp</span>
+        </div>
+      </div>
+      <form class="bike-finder-form" id="bikeFinderForm">
+        <p>PASO RÁPIDO · MENOS DE 1 MINUTO</p>
+        <h3>Busquemos productos para tu moto.</h3>
+        <label for="bikeBrand">MARCA</label>
+        <select id="bikeBrand" aria-describedby="bikeFinderError" required>
+          <option value="">Seleccioná una marca</option>
+          <option>Honda</option><option>Yamaha</option><option>Suzuki</option><option>Kawasaki</option><option>Bajaj</option><option>TVS</option><option>Italika</option><option>KTM</option><option>Otra</option>
+        </select>
+        <div class="finder-row">
+          <div><label for="bikeModel">MODELO</label><input id="bikeModel" type="text" placeholder="Ej. CB190R" aria-describedby="bikeFinderError" required></div>
+          <div><label for="bikeYear">AÑO</label><input id="bikeYear" type="number" inputmode="numeric" min="1980" max="2026" placeholder="Ej. 2024" aria-describedby="bikeFinderError" required></div>
+        </div>
+        <label for="bikeNeed">¿QUÉ NECESITÁS?</label>
+        <select id="bikeNeed" aria-describedby="bikeFinderError" required>
+          <option value="">Seleccioná una opción</option>
+          <option>Accesorios</option><option>Repuestos</option><option>Luces</option><option>Llantas</option><option>Protección</option><option>Otro producto</option>
+        </select>
+        <span class="finder-error" id="bikeFinderError" role="alert"></span>
+        <button type="submit">CONSULTAR COMPATIBILIDAD →</button>
+        <small>La consulta se enviará a un asesor de Motomanía por WhatsApp.</small>
+      </form>
+    </section>
+
+    <section class="wholesale" id="mayoreo">
+      <div class="wholesale-copy">
+        <small>VENTAS PARA NEGOCIOS EN HONDURAS</small>
+        <h2>PRECIOS PARA<br><i>HACER CRECER</i><br>TU NEGOCIO.</h2>
+        <p>Comprá por volumen y obtené atención especializada, precios competitivos y variedad para surtir tu tienda.</p>
+        <ul>
+          <li><b>01</b><span><strong>Precios especiales</strong>Beneficios según cantidad y producto.</span></li>
+          <li><b>02</b><span><strong>Envíos nacionales</strong>Despachamos pedidos a toda Honduras.</span></li>
+          <li><b>03</b><span><strong>Atención personalizada</strong>Un asesor acompaña toda tu compra.</span></li>
+        </ul>
+      </div>
+      <div class="wholesale-contact">
+        <div class="minimum-order"><small>PEDIDO MÍNIMO</small><strong>10+</strong><span>UNIDADES</span></div>
+        <p class="wholesale-label"><span></span>COTIZACIÓN PARA NEGOCIOS</p>
+        <h3>SOLICITUD DE<br>MAYORISTA.</h3>
+        <p class="wholesale-intro">Completá tus datos y un asesor de mayoreo preparará una cotización para tu negocio.</p>
+        <form class="wholesale-form" id="wholesaleForm">
+          <div class="wholesale-field">
+            <label for="wholesaleName">NOMBRE COMPLETO</label>
+            <input id="wholesaleName" name="name" type="text" autocomplete="name" placeholder="Tu nombre" required>
+          </div>
+          <div class="wholesale-field">
+            <label for="wholesaleBusiness">NEGOCIO O TIENDA</label>
+            <input id="wholesaleBusiness" name="business" type="text" autocomplete="organization" placeholder="Nombre del negocio" required>
+          </div>
+          <div class="wholesale-field">
+            <label for="wholesaleCity">CIUDAD</label>
+            <input id="wholesaleCity" name="city" type="text" autocomplete="address-level2" placeholder="Ej. Tegucigalpa" required>
+          </div>
+          <div class="wholesale-field">
+            <label for="wholesalePhone">TELÉFONO / WHATSAPP</label>
+            <input id="wholesalePhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" minlength="8" placeholder="Ej. 9999-9999" required>
+          </div>
+          <div class="wholesale-field">
+            <label for="wholesaleProducts">PRODUCTOS DE INTERÉS</label>
+            <select id="wholesaleProducts" name="products" required>
+              <option value="">Seleccioná una opción</option>
+              <option>Cascos</option>
+              <option>Guantes y protección</option>
+              <option>Accesorios</option>
+              <option>Repuestos y luces</option>
+              <option>Surtido variado</option>
+            </select>
+          </div>
+          <div class="wholesale-field">
+            <label for="wholesaleQuantity">CANTIDAD APROXIMADA</label>
+            <select id="wholesaleQuantity" name="quantity" required>
+              <option value="">Seleccioná una cantidad</option>
+              <option>10 a 20 unidades</option>
+              <option>21 a 50 unidades</option>
+              <option>51 a 100 unidades</option>
+              <option>Más de 100 unidades</option>
+            </select>
+          </div>
+          <div class="wholesale-field wholesale-field-full">
+            <label for="wholesaleAdvisor">ASESOR PREFERIDO</label>
+            <select id="wholesaleAdvisor" name="advisor" required>
+              <option value="">Seleccioná un asesor</option>
+              <option value="50496557902" data-advisor-name="Javier">Javier · Asesor de mayoreo</option>
+              <option value="50432459893" data-advisor-name="Cesia">Cesia · Asesora de mayoreo</option>
+              <option value="50433579425" data-advisor-name="Douglas">Douglas · Asesor de mayoreo</option>
+            </select>
+          </div>
+          <div class="wholesale-field wholesale-field-full">
+            <label for="wholesaleDetails">¿QUÉ NECESITÁS? <span>OPCIONAL</span></label>
+            <textarea id="wholesaleDetails" name="details" rows="3" placeholder="Contanos qué productos o marcas buscás"></textarea>
+          </div>
+          <p class="wholesale-form-status wholesale-field-full" id="wholesaleFormStatus" aria-live="polite"></p>
+          <button class="wholesale-submit wholesale-field-full" type="submit">ENVIAR SOLICITUD MAYORISTA POR WHATSAPP →</button>
+          <small class="wholesale-form-note wholesale-field-full">Al continuar se abrirá WhatsApp con tus datos listos para enviar.</small>
+        </form>
+      </div>
+    </section>
+
+    <section class="location-section" id="ubicacion">
+      <div class="location-copy">
+        <small>VISITÁ NUESTRA TIENDA</small>
+        <h2><span>¿DÓNDE</span><i>ESTAMOS?</i></h2>
+        <p>Encontranos en el centro y recibí atención personalizada para elegir todo lo que necesita tu moto.</p>
+        <div class="location-detail">
+          <b>⌖</b>
+          <span><strong>DIRECCIÓN</strong>1 y 2 calle, 7 avenida, Bo. El Centro, dentro del edificio Trejo Merlo, frente a Vogue.</span>
+        </div>
+        <div class="location-detail">
+          <b>◷</b>
+          <span><strong>HORARIO</strong>Lunes a viernes · 8:00 am–5:00 pm<br>Sábado · 8:00 am–3:00 pm<br>Domingo · 8:30 am–3:00 pm</span>
+        </div>
+        <div class="location-actions">
+          <a href="https://www.google.com/maps/search/?api=1&query=Motoman%C3%ADa%201%20y%202%20calle%207%20avenida%20Bo.%20El%20Centro%20edif.%20Trejo%20Merlo%20frente%20a%20Vogue%20Honduras" target="_blank" rel="noopener">ABRIR EN GOOGLE MAPS →</a>
+          <a class="location-video" href="https://www.tiktok.com/@motomaniahn/video/7616797428607503624" target="_blank" rel="noopener">VER CÓMO LLEGAR ↗</a>
+        </div>
+      </div>
+      <div class="location-map">
+        <iframe title="Mapa de Motomanía Honduras" src="https://www.google.com/maps?q=Motoman%C3%ADa%201%20y%202%20calle%207%20avenida%20Bo.%20El%20Centro%20edif.%20Trejo%20Merlo%20frente%20a%20Vogue%20Honduras&output=embed" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </section>
+
+    <section class="section products-section" id="productos">
+      <div class="heading-row product-heading"><div><small>LO MÁS BUSCADO</small><h2>PRODUCTOS<br>DESTACADOS</h2></div><p>Precios en lempiras. La disponibilidad se confirma con uno de nuestros asesores.</p></div>
+      <div class="filters" id="filters"><button class="active" data-filter="Todos">TODOS</button><button data-filter="Ofertas">OFERTAS</button><button data-filter="Cascos">CASCOS</button><button data-filter="Guantes">GUANTES</button><button data-filter="Accesorios">ACCESORIOS</button></div>
+      <div class="product-grid" id="productGrid"></div>
+      <nav class="pagination" id="pagination" aria-label="Páginas del catálogo"></nav>
+      <p class="empty-state" id="emptyState">No encontramos productos con esa búsqueda.</p>
+    </section>
+
+    <section class="channel"><span>OFERTAS · NOVEDADES · RUTAS · OFERTAS · NOVEDADES · RUTAS</span><div><p>UNITE AL CANAL OFICIAL</p><h2>TODO MOTOMANÍA<br>EN TU WHATSAPP.</h2><a href="https://whatsapp.com/channel/0029VbBC5F96LwHrDOkZZU26" target="_blank">QUIERO UNIRME →</a></div></section>
+  </main>
+
+  <footer>
+    <div class="footer-main"><div><a class="brand footer-brand" href="index.html" aria-label="Motomanía inicio"><span class="brand-logo" aria-hidden="true"></span></a><p>Equipamiento, accesorios y repuestos para vivir la moto.</p></div><div><strong>TIENDA</strong><a href="#productos">Productos</a><a href="#compatibilidad">Para tu moto</a><a href="#mayoreo">Ventas al por mayor</a><a href="#ubicacion">Ubicación</a></div><div><strong>VISITANOS</strong><p>1 y 2 calle, 7 avenida<br>Bo. El Centro, Honduras</p><p>Lun–Vie 8:00 am–5:00 pm<br>Sáb 8:00 am–3:00 pm</p></div><div><strong>SEGUINOS</strong><a href="https://www.instagram.com/motomania_hn/" target="_blank">Instagram ↗</a><a href="https://www.tiktok.com/@motomaniahn" target="_blank">TikTok ↗</a><a href="https://www.facebook.com/share/18r2iwo7ty/" target="_blank">Facebook ↗</a></div></div>
+    <div class="footer-bottom"><span>© <b id="year"></b> MOTOMANÍA HONDURAS</span><span>HECHO PARA RODAR 🇭🇳</span></div>
+  </footer>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-label="Carrito de compras" aria-hidden="true"><div class="cart-head"><div><small>TU SELECCIÓN</small><h2>MI CARRITO</h2><span class="cart-head-count" id="cartDrawerCount">0 PRODUCTOS</span></div><button id="cartClose" type="button" aria-label="Cerrar">×</button></div><div class="cart-items" id="cartItems"></div><div class="cart-empty" id="cartEmpty"><b>0</b><h3>TU CARRITO ESTÁ VACÍO</h3><p>Agregá productos para cotizarlos.</p></div><div class="cart-footer" id="cartFooter"><div class="cart-suggestions" id="cartSuggestionsWrap"><span>OTROS LO COMBINARON CON</span><div id="cartSuggestions"></div></div><div class="cart-total"><span>SUBTOTAL</span><strong id="cartTotal" aria-live="polite">L 0</strong></div><p>Precio final y existencia sujetos a confirmación.</p><button id="checkout" type="button">FINALIZAR POR WHATSAPP →</button></div></aside>
+  <div class="toast" id="toast">PRODUCTO AGREGADO</div>
+
+  <script src="catalog.js"></script>
+  <script src="script.js"></script>
+  <script src="bot.js"></script>
+</body>
+</html>

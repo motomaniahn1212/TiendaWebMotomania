@@ -1,0 +1,5 @@
+.env
+.data/
+assets/catalog/
+node_modules/
+*.log

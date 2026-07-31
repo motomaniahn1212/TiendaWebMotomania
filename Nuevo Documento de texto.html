@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motomanía | Accesorios para Motocicletas</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Inter,sans-serif;
+}
+
+body{
+background:#f5f5f5;
+color:#222;
+}
+
+header{
+background:white;
+position:sticky;
+top:0;
+z-index:1000;
+box-shadow:0 2px 10px rgba(0,0,0,.08);
+}
+
+.top{
+max-width:1400px;
+margin:auto;
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:18px;
+}
+
+.logo{
+font-size:30px;
+font-weight:bold;
+color:#d60000;
+}
+
+.search{
+flex:1;
+margin:0 40px;
+}
+
+.search input{
+width:100%;
+padding:13px;
+border:1px solid #ddd;
+border-radius:10px;
+font-size:15px;
+}
+
+.icons{
+display:flex;
+gap:25px;
+font-size:22px;
+}
+
+nav{
+background:#111;
+}
+
+nav ul{
+display:flex;
+justify-content:center;
+list-style:none;
+}
+
+nav li{
+padding:18px 25px;
+color:white;
+cursor:pointer;
+transition:.3s;
+}
+
+nav li:hover{
+background:#d60000;
+}
+
+.hero{
+height:500px;
+background:linear-gradient(120deg,#111,#d60000);
+display:flex;
+align-items:center;
+justify-content:center;
+color:white;
+text-align:center;
+}
+
+.hero h1{
+font-size:55px;
+margin-bottom:20px;
+}
+
+.hero p{
+font-size:22px;
+margin-bottom:30px;
+}
+
+.hero button{
+padding:18px 40px;
+font-size:18px;
+background:white;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-weight:bold;
+transition:.3s;
+}
+
+.hero button:hover{
+transform:scale(1.05);
+}
+
+.section{
+max-width:1400px;
+margin:auto;
+padding:60px 20px;
+}
+
+.section h2{
+margin-bottom:30px;
+font-size:34px;
+}
+
+.categories{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:20px;
+}
+
+.category{
+background:white;
+padding:35px;
+border-radius:15px;
+text-align:center;
+font-size:20px;
+cursor:pointer;
+transition:.3s;
+box-shadow:0 3px 8px rgba(0,0,0,.08);
+}
+
+.category:hover{
+background:#d60000;
+color:white;
+transform:translateY(-6px);
+}
+
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:25px;
+}
+
+.card{
+background:white;
+border-radius:15px;
+overflow:hidden;
+transition:.3s;
+box-shadow:0 5px 12px rgba(0,0,0,.08);
+}
+
+.card:hover{
+transform:translateY(-8px);
+box-shadow:0 15px 25px rgba(0,0,0,.15);
+}
+
+.card img{
+width:100%;
+height:230px;
+object-fit:cover;
+transition:.3s;
+}
+
+.card:hover img{
+transform:scale(1.08);
+}
+
+.info{
+padding:20px;
+}
+
+.title{
+font-size:20px;
+margin-bottom:10px;
+font-weight:600;
+}
+
+.price{
+font-size:26px;
+color:#d60000;
+font-weight:bold;
+margin-bottom:15px;
+}
+
+.old{
+font-size:16px;
+color:#888;
+text-decoration:line-through;
+}
+
+.buy{
+width:100%;
+padding:15px;
+background:#d60000;
+color:white;
+border:none;
+font-size:17px;
+border-radius:10px;
+cursor:pointer;
+transition:.3s;
+}
+
+.buy:hover{
+background:#111;
+}
+
+footer{
+background:#111;
+color:white;
+padding:50px;
+margin-top:70px;
+}
+
+.footer{
+max-width:1400px;
+margin:auto;
+display:flex;
+justify-content:space-between;
+flex-wrap:wrap;
+gap:30px;
+}
+
+.footer h3{
+margin-bottom:15px;
+}
+
+.footer p{
+line-height:28px;
+color:#ccc;
+}
+
+.whatsapp{
+position:fixed;
+bottom:30px;
+right:30px;
+background:#25D366;
+width:65px;
+height:65px;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:34px;
+color:white;
+cursor:pointer;
+box-shadow:0 5px 15px rgba(0,0,0,.3);
+}
+
+@media(max-width:768px){
+
+.top{
+flex-direction:column;
+gap:20px;
+}
+
+.search{
+margin:0;
+width:100%;
+}
+
+.hero{
+height:400px;
+padding:20px;
+}
+
+.hero h1{
+font-size:36px;
+}
+
+.hero p{
+font-size:18px;
+}
+
+nav ul{
+overflow:auto;
+white-space:nowrap;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<div class="top">
+
+<div class="logo">MOTOMANÍA</div>
+
+<div class="search">
+<input type="text" placeholder="Buscar accesorios...">
+</div>
+
+<div class="icons">
+❤️
+🛒
+👤
+</div>
+
+</div>
+
+<nav>
+
+<ul>
+
+<li>Inicio</li>
+<li>Accesorios</li>
+<li>Llantas</li>
+<li>Cascos</li>
+<li>Aceites</li>
+<li>Iluminación</li>
+<li>Ofertas</li>
+
+</ul>
+
+</nav>
+
+</header>
+
+<section class="hero">
+
+<div>
+
+<h1>Accesorios Premium para tu Moto</h1>
+
+<p>Los mejores precios de Honduras</p>
+
+<button>Comprar Ahora</button>
+
+</div>
+
+</section>
+
+<section class="section">
+
+<h2>Categorías</h2>
+
+<div class="categories">
+
+<div class="category">🏍️ Accesorios</div>
+
+<div class="category">🛞 Llantas</div>
+
+<div class="category">🪖 Cascos</div>
+
+<div class="category">🛢️ Aceites</div>
+
+<div class="category">💡 Luces LED</div>
+
+<div class="category">🔩 Repuestos</div>
+
+</div>
+
+</section>
+
+<section class="section">
+
+<h2>Productos Destacados</h2>
+
+<div class="products">
+
+<div class="card">
+
+<img src="https://picsum.photos/500/500?1">
+
+<div class="info">
+
+<div class="title">
+Slider Universal
+</div>
+
+<div class="price">
+
+L495
+
+<div class="old">
+L595
+</div>
+
+</div>
+
+<button class="buy">
+Agregar al carrito
+</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<img src="https://picsum.photos/500/500?2">
+
+<div class="info">
+
+<div class="title">
+Puff Protaper
+</div>
+
+<div class="price">
+L220
+</div>
+
+<button class="buy">
+Agregar al carrito
+</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<img src="https://picsum.photos/500/500?3">
+
+<div class="info">
+
+<div class="title">
+Remolque Universal
+</div>
+
+<div class="price">
+L295
+</div>
+
+<button class="buy">
+Agregar al carrito
+</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<img src="https://picsum.photos/500/500?4">
+
+<div class="info">
+
+<div class="title">
+Guantes Racing
+</div>
+
+<div class="price">
+L495
+</div>
+
+<button class="buy">
+Agregar al carrito
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<footer>
+
+<div class="footer">
+
+<div>
+
+<h3>Motomanía</h3>
+
+<p>Especialistas en accesorios para motocicletas.</p>
+
+</div>
+
+<div>
+
+<h3>Contacto</h3>
+
+<p>WhatsApp</p>
+
+<p>Facebook</p>
+
+<p>Instagram</p>
+
+</div>
+
+<div>
+
+<h3>Atención</h3>
+
+<p>Lunes a Sábado</p>
+
+<p>8:00 AM - 6:00 PM</p>
+
+</div>
+
+</div>
+
+</footer>
+
+<div class="whatsapp">
+💬
+</div>
+
+</body>
+</html>
