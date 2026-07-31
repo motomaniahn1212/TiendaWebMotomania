@@ -1,46 +1,56 @@
 # Memoria técnica de Motomanía
 
-Esta carpeta mantiene el contexto que debe sobrevivir entre chats. El punto de
-entrada obligatorio es [../AGENTS.md](../AGENTS.md).
+Esta carpeta explica cómo construir, validar y operar el proyecto sin depender
+del contexto de un chat. El punto de entrada obligatorio es
+[../AGENTS.md](../AGENTS.md).
 
-## Lectura rápida para un chat nuevo
+## Lectura rápida
 
-1. [../AGENTS.md](../AGENTS.md): diccionario y reglas que no deben romperse.
-2. [DOCUMENTATION-POLICY.md](DOCUMENTATION-POLICY.md): obligación de leer,
-   mantener y ampliar la memoria.
-3. [STATUS.md](STATUS.md): qué funciona hoy y qué falta.
-4. [DECISIONS.md](DECISIONS.md): reglas de arquitectura vigentes.
-5. [NEW-CHAT.md](NEW-CHAT.md): plantilla para continuar el trabajo.
-6. El documento temático relacionado con la solicitud.
+1. [../AGENTS.md](../AGENTS.md): reglas que ninguna IA puede omitir.
+2. [STATUS.md](STATUS.md): qué existe y qué sigue pendiente.
+3. [DECISIONS.md](DECISIONS.md): decisiones de arquitectura vigentes.
+4. [ARCHITECTURE.md](ARCHITECTURE.md): flujo completo de producción.
+5. [ARCHITECTURE-AUDIT.md](ARCHITECTURE-AUDIT.md): qué está aprobado,
+   implementado y pendiente fuera del repositorio.
+6. [VALIDATION.md](VALIDATION.md): evidencia exigida antes de entregar.
+7. El documento temático relacionado con el cambio.
 
 ## Índice
 
-| Archivo | Para qué sirve |
-| --- | --- |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | visión completa del sistema y flujos de datos |
-| [PROJECT-STRUCTURE.md](PROJECT-STRUCTURE.md) | árbol de archivos y responsabilidad de cada pieza |
-| [FRONTEND.md](FRONTEND.md) | inicio, ficha, carrito, estado y responsive |
-| [USER-FLOWS.md](USER-FLOWS.md) | recorridos que hace cada tipo de cliente |
-| [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) | identidad visual y reglas de interfaz |
-| [CONTENT-GUIDE.md](CONTENT-GUIDE.md) | tono hondureño, mensajes y puntos de contacto |
-| [DATA-CATALOG.md](DATA-CATALOG.md) | contrato de productos, precios, SQLite e importación |
-| [SERVER-API.md](SERVER-API.md) | rutas, variables y comportamiento de Node |
-| [AI-BOT.md](AI-BOT.md) | MotoBot, contexto, respuesta y handoff |
-| [SECURITY.md](SECURITY.md) | clasificación de datos, controles y riesgos |
-| [DEVELOPMENT.md](DEVELOPMENT.md) | cómo ejecutar, importar y mantener localmente |
-| [TESTING.md](TESTING.md) | lista de validación técnica y visual |
-| [DECISIONS.md](DECISIONS.md) | decisiones de arquitectura vigentes |
-| [STATUS.md](STATUS.md) | inventario actual, deuda y siguientes pasos |
-| [CHANGELOG.md](CHANGELOG.md) | cambios materiales entre versiones |
-| [NEW-CHAT.md](NEW-CHAT.md) | instrucciones para retomar en otro chat |
-| [DOCUMENTATION-POLICY.md](DOCUMENTATION-POLICY.md) | definición de terminado y creación de nuevos documentos |
+| Documento                                          | Fuente de verdad para                                       |
+| -------------------------------------------------- | ----------------------------------------------------------- |
+| [ARCHITECTURE.md](ARCHITECTURE.md)                 | límites, componentes y flujos del sistema                   |
+| [ARCHITECTURE-AUDIT.md](ARCHITECTURE-AUDIT.md)     | adecuación del stack, mitigaciones y puertas externas       |
+| [PROJECT-STRUCTURE.md](PROJECT-STRUCTURE.md)       | estructura objetivo y responsabilidades                     |
+| [DATABASE.md](DATABASE.md)                         | modelo, identidades históricas, índices y migraciones       |
+| [DATA-CATALOG.md](DATA-CATALOG.md)                 | contrato público, precios, variantes e imágenes             |
+| [CATALOG-SYNC.md](CATALOG-SYNC.md)                 | extracción, reanudación, guardias y publicación atómica     |
+| [SERVER-API.md](SERVER-API.md)                     | rutas web, API pública y API privada                        |
+| [FRONTEND.md](FRONTEND.md)                         | páginas, catálogo, ficha, carrito y responsive              |
+| [USER-FLOWS.md](USER-FLOWS.md)                     | recorridos del cliente y casos de error                     |
+| [AI-BOT.md](AI-BOT.md)                             | recuperación de productos, OpenAI y handoff                 |
+| [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md)               | tokens, componentes y accesibilidad                         |
+| [CONTENT-GUIDE.md](CONTENT-GUIDE.md)               | voz hondureña, mensajes y contenido comercial               |
+| [SECURITY.md](SECURITY.md)                         | clasificación, controles, secretos y respuesta a incidentes |
+| [DEPLOYMENT.md](DEPLOYMENT.md)                     | Hostinger, CI, variables, publicación y rollback            |
+| [DEVELOPMENT.md](DEVELOPMENT.md)                   | instalación y trabajo local                                 |
+| [VALIDATION.md](VALIDATION.md)                     | puerta obligatoria y criterios de aceptación                |
+| [TESTING.md](TESTING.md)                           | referencia de escenarios detallados                         |
+| [DECISIONS.md](DECISIONS.md)                       | ADR vigentes y reemplazadas                                 |
+| [STATUS.md](STATUS.md)                             | estado verificable, riesgos y próximos pasos                |
+| [CHANGELOG.md](CHANGELOG.md)                       | entregas materiales por fecha                               |
+| [DOCUMENTATION-POLICY.md](DOCUMENTATION-POLICY.md) | reglas de lectura y actualización                           |
+| [NEW-CHAT.md](NEW-CHAT.md)                         | cómo continuar con otra IA o chat                           |
 
-## Norma de actualización
+## Regla de cierre
 
-La documentación es parte del producto. Una tarea que modifica el proyecto no
-está cerrada hasta actualizar la memoria, registrar la entrega y validar sus
-enlaces. Si falta una fuente de verdad temática, se crea un documento nuevo y se
-añade a este índice.
+Una tarea que modifica el proyecto no termina hasta que:
 
-No se guardan contraseñas, claves, hosts privados, usuarios de base ni información
-de costos o proveedores en estos archivos.
+- actualiza los documentos afectados;
+- registra la entrega en [CHANGELOG.md](CHANGELOG.md);
+- ejecuta y reporta las pruebas que corresponden;
+- valida los enlaces Markdown;
+- confirma que no agregó secretos ni datos prohibidos.
+
+No se guardan contraseñas, claves, hosts privados, usuarios de base, costos,
+proveedores ni datos de clientes en la documentación.

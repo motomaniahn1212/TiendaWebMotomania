@@ -1,0 +1,194 @@
+name: Puerta de calidad
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  NEXT_TELEMETRY_DISABLED: "1"
+  NEXT_PUBLIC_SITE_URL: "http://localhost:3000"
+  CATALOG_ALLOW_DEMO: "true"
+
+jobs:
+  secrets:
+    name: Secretos
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Obtener historial
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Escanear con Gitleaks
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  validate:
+    name: Formato, tipos, pruebas y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias reproducibles
+        run: npm ci
+
+      - name: Generar cliente Prisma
+        run: npx prisma generate
+
+      - name: Validar enlaces Markdown locales
+        run: node tests/quality/check-markdown-links.mjs
+
+      - name: Auditar dependencias de producción
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Ejecutar la validación obligatoria
+        run: npm run validate
+
+  e2e:
+    name: E2E accesible
+    needs:
+      - validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias reproducibles
+        run: npm ci
+
+      - name: Instalar navegadores de Playwright
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Ejecutar flujos en Chromium, Firefox, WebKit y móvil
+        run: npm run test:e2e
+
+      - name: Conservar evidencia E2E si falla
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-evidence
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  load:
+    name: Carga controlada
+    needs:
+      - validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CATALOG_DEMO_SIZE: "5000"
+      OPENAI_API_KEY: ""
+      DATABASE_URL: ""
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias reproducibles
+        run: npm ci
+
+      - name: Generar cliente y build de producción
+        run: |
+          npx prisma generate
+          npm run build
+
+      - name: Iniciar servidor de producción
+        run: |
+          nohup npm start > "$RUNNER_TEMP/motomania-server.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/motomania-server.pid"
+
+      - name: Esperar salud HTTP
+        run: |
+          for attempt in {1..60}; do
+            if curl --fail --silent --show-error http://127.0.0.1:3000/ > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/motomania-server.log"
+          exit 1
+
+      - name: Ejecutar 100 páginas y 30 búsquedas concurrentes
+        run: npm run test:load
+
+      - name: Conservar log del servidor si falla
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: load-server-log
+          path: ${{ runner.temp }}/motomania-server.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse móvil
+    needs:
+      - validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ""
+      OPENAI_API_KEY: ""
+      LIGHTHOUSE_DEBUG_REPORT: "true"
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar y compilar
+        run: |
+          npm ci
+          npm run build
+
+      - name: Verificar rendimiento, accesibilidad, buenas prácticas y SEO
+        run: npm run test:lighthouse
+
+      - name: Conservar reporte si falla
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lighthouse-evidence
+          path: test-results/lighthouse-report.json
+          if-no-files-found: ignore
+          retention-days: 7

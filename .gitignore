@@ -1,5 +1,18 @@
 .env
+.env.*
+!.env.example
 .data/
 assets/catalog/
 node_modules/
 *.log
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+src/generated/prisma/
+tools/catalog-sync/output/
+*.tsbuildinfo
+
+# Ayudante local heredado: contiene valores privados del entorno del negocio.
+scripts/import-rms-dev.ps1

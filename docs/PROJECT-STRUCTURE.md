@@ -1,92 +1,92 @@
 # Estructura del proyecto
 
-## Árbol comentado
+## Árbol objetivo
 
 ```text
-paginaaa)/
-├── AGENTS.md                    memoria principal para agentes
-├── docs/                        arquitectura, decisiones y estado
-├── index.html                   página de inicio
-├── styles.css                   estilos del inicio, catálogo y carrito
-├── script.js                    interacción del inicio y carrito
-├── producto.html                página independiente de producto
-├── producto.css                 estilos de la ficha
-├── producto.js                  carga de producto, talla y precios
-├── catalog.js                   contrato común, fallback y carrito
-├── bot.js                       interfaz y cliente de MotoBot
-├── bot.css                      estilos de MotoBot
-├── server.js                    servidor estático, catálogo y API de IA
-├── logo-motomania.png           logo oficial usado como fondo CSS
-├── og.png                       imagen social del inicio
-├── package.json                 metadatos y comando npm start
-├── .env.example                 nombres de variables, sin valores secretos
-├── .env                         secretos locales; nunca leer ni publicar
-├── .gitignore                   exclusiones de secretos y datos generados
-├── INICIAR-MOTOMANIA.bat        arranque local con doble clic
-├── CONFIGURAR-BOT.md            guía corta existente para activar IA
-├── scripts/
-│   ├── import-rms-dev.ps1       extracción controlada desde RMS
-│   └── build-dev-catalog.js     validación y construcción de SQLite
-├── .data/
-│   ├── rms-public-products.json snapshot saneado generado
-│   └── motomania-dev.sqlite     catálogo local generado
-├── assets/
-│   └── catalog/                 imágenes públicas generadas
-└── Nuevo Documento de texto.html prototipo legacy no enlazado
+motomania/
+├─ src/
+│  ├─ app/
+│  │  ├─ api/                    health, catálogo, chat y sincronización
+│  │  ├─ productos/              listado y ficha por slug
+│  │  ├─ layout.tsx              shell, fuentes y metadatos globales
+│  │  ├─ page.tsx                inicio
+│  │  └─ sitemap.ts              URLs públicas
+│  ├─ components/
+│  │  ├─ ui/                     componentes accesibles de bajo nivel
+│  │  └─ layout/                 header, navegación y footer
+│  ├─ features/
+│  │  ├─ catalog/                búsqueda, filtros, tarjetas y precios
+│  │  ├─ cart/                   estado local, recálculo y WhatsApp
+│  │  ├─ compatibility/          consulta de moto
+│  │  ├─ wholesale/              solicitud mayorista
+│  │  ├─ assistant/              MotoBot y handoff
+│  │  └─ location/               tienda, horario y mapa
+│  ├─ server/
+│  │  ├─ database/               cliente Prisma y límites de conexión
+│  │  ├─ repositories/           acceso intercambiable al catálogo
+│  │  ├─ services/               reglas de negocio
+│  │  ├─ security/               HMAC, rate limit y validaciones
+│  │  └─ sync/                   staging, commit e invalidación
+│  ├─ config/                    negocio y configuración pública validada
+│  ├─ data/                      fixtures demo, nunca fuente productiva
+│  ├─ generated/                 cliente Prisma generado; no editar
+│  └─ lib/                       tipos, esquemas y utilidades
+├─ prisma/
+│  ├─ schema.prisma              modelo público
+│  └─ migrations/                historial versionado
+├─ tools/
+│  └─ catalog-sync/              agente privado para SQL Server
+├─ public/
+│  ├─ brand/                     logo, favicon y activos editoriales
+│  └─ products/                  imágenes derivadas generadas
+├─ tests/
+│  ├─ unit/
+│  ├─ integration/
+│  ├─ e2e/
+│  └─ load/
+├─ docs/                         memoria técnica
+├─ AGENTS.md                     reglas obligatorias para IA
+└─ README.md                     entrada sencilla
 ```
 
-## Archivos editables a mano
+El árbol muestra responsabilidades, no obliga a crear carpetas vacías.
 
-- HTML, CSS y JavaScript de la interfaz.
-- `server.js`.
-- scripts de importación y construcción, con revisión de seguridad.
-- `.env.example`, pero nunca con valores reales.
-- `AGENTS.md` y `docs/*.md`.
-
-## Archivos generados o privados
-
-- `.env`: secreto local.
-- `.data/rms-public-products.json`: snapshot público intermedio.
-- `.data/motomania-dev.sqlite`: base local construida.
-- `assets/catalog/*`: imágenes extraídas.
-
-No editar esos archivos a mano ni convertirlos en la fuente de una decisión de
-negocio. Deben regenerarse desde el pipeline documentado.
-
-## Relaciones de carga del navegador
-
-### Inicio
+## Reglas de dependencia
 
 ```text
-index.html
-  ├─ styles.css
-  ├─ bot.css
-  ├─ catalog.js
-  ├─ script.js
-  └─ bot.js
+app/components → features → server repositories/services → Prisma/MySQL
+                               ↑
+                         lib/config compartidos
 ```
 
-### Producto
+- `components/ui` no conoce productos ni base de datos.
+- `features` contiene comportamiento de negocio y composición de UI.
+- Solo código `server-only` puede importar Prisma, secretos, `mssql` u OpenAI.
+- Los route handlers llaman servicios; no contienen consultas largas ni reglas
+  de precio duplicadas.
+- `tools/catalog-sync` es un programa separado. Nunca se empaqueta en el bundle
+  público.
+- `src/generated` y `public/products` se regeneran; no se editan a mano.
+- Los tipos públicos se derivan de esquemas validados; no se exportan modelos
+  completos de Prisma al navegador.
 
-```text
-producto.html
-  ├─ producto.css
-  ├─ bot.css
-  ├─ catalog.js
-  ├─ producto.js
-  └─ bot.js
-```
+## Fuentes de verdad
 
-El orden de JavaScript es obligatorio: primero `catalog.js`, después el script de
-la página y por último `bot.js`.
+| Información             | Fuente                                                              |
+| ----------------------- | ------------------------------------------------------------------- |
+| modelo e índices        | `prisma/schema.prisma` y migraciones                                |
+| contrato público        | esquemas Zod/tipos de catálogo y [DATA-CATALOG.md](DATA-CATALOG.md) |
+| reglas de precio        | servicio compartido de precios                                      |
+| configuración comercial | `src/config/`, validada al iniciar                                  |
+| sincronización          | `tools/catalog-sync/` y `src/server/sync/`                          |
+| secretos                | variables del entorno autorizado                                    |
+| decisiones y estado     | [DECISIONS.md](DECISIONS.md) y [STATUS.md](STATUS.md)               |
 
-## Responsabilidades que no se deben mezclar
+## Código heredado
 
-- `catalog.js`: contrato compartido y lógica pura de catálogo/carrito.
-- `script.js`: DOM del inicio; no debe conectarse a RMS ni guardar secretos.
-- `producto.js`: DOM de la ficha; no debe duplicar la lista de productos.
-- `bot.js`: presentación y request al servidor; no debe contener la clave.
-- `server.js`: límites de confianza, lectura SQLite y comunicación privada con
-  OpenAI.
-- `scripts/`: tareas manuales de desarrollo, nunca llamadas por el navegador.
+El prototipo raíz HTML/CSS/JS y `server.js` fue retirado después de cubrir sus
+flujos con la aplicación Next.js y las pruebas E2E. Sigue recuperable en el
+commit de línea base `ee96a20`.
 
+`.data/`, `assets/catalog/` y el importador RMS local permanecen ignorados por
+Git como muestras privadas. No forman parte del build, de CI ni de producción.

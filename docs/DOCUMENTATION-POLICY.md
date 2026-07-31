@@ -2,125 +2,115 @@
 
 ## Propósito
 
-La carpeta `docs/` y `AGENTS.md` son la memoria persistente de Motomanía entre
-chats. No son notas opcionales: forman parte del producto.
+`AGENTS.md` y `docs/` son la memoria persistente de Motomanía. Forman parte del
+producto y protegen a un propietario que trabaja principalmente con IA.
 
-## Regla de inicio
+## Antes de modificar
 
-Antes de cualquier modificación, la IA debe leer completos:
+Leer completos:
 
 1. `AGENTS.md`;
 2. `docs/README.md`;
 3. `docs/STATUS.md`;
 4. `docs/DECISIONS.md`;
-5. todos los documentos temáticos afectados.
+5. documentos temáticos relacionados.
 
-Si la tarea cruza áreas o su alcance es ambiguo, debe leer toda la carpeta
-`docs/`.
+Si la tarea cruza áreas o es ambigua, leer toda `docs/`. Revisar `git status` y el
+código real. No actuar solo a partir del chat.
 
-No comenzar una implementación basándose únicamente en el historial del chat.
-
-## Regla de fuente de verdad
+## Fuente de verdad
 
 Cuando código y documentación no coinciden:
 
-1. inspeccionar la implementación y el comportamiento verificable;
-2. identificar si el código o el documento está equivocado;
-3. corregir ambos cuando la solicitud lo autorice;
-4. dejar la fuente de verdad explícita;
-5. registrar el resultado en estado/changelog.
+1. identificar el comportamiento verificable;
+2. distinguir arquitectura aprobada, implementación actual y legado;
+3. corregir lo autorizado;
+4. registrar la diferencia o pendiente;
+5. no copiar la contradicción a otros documentos.
 
-No copiar una contradicción de un documento a otro.
+`STATUS.md` nunca debe declarar implementada una capacidad sin evidencia.
 
-## Regla de cierre
+## Cierre obligatorio
 
-Toda tarea que modifica el proyecto debe:
+Toda tarea material:
 
-- actualizar el documento temático afectado;
-- actualizar `STATUS.md` si cambió el estado o el backlog;
-- actualizar `DECISIONS.md` si cambió una regla estable;
-- añadir una entrada a `CHANGELOG.md` para la entrega material;
-- validar enlaces relativos;
-- confirmar que no se guardaron secretos.
+- actualiza el documento temático;
+- actualiza `STATUS.md` si cambió estado/backlog;
+- actualiza `DECISIONS.md` si cambió una regla;
+- añade una entrada a `CHANGELOG.md`;
+- valida enlaces relativos;
+- confirma ausencia de secretos;
+- ejecuta y reporta [VALIDATION.md](VALIDATION.md).
 
-La tarea no está terminada hasta cumplir estos puntos.
+La entrega debe enumerar comando, resultado y evidencia. Si algo no se ejecutó,
+se declara “no validado” con motivo. Una IA no puede decir “terminado” o “todo
+funciona” sin esta evidencia.
 
-## Cuándo crear un documento nuevo
+## Cuándo crear un documento
 
-Crear un `.md` nuevo cuando:
+Crear uno cuando aparece:
 
-- aparece una nueva página o subsistema con reglas propias;
-- un tema no tiene una fuente de verdad clara;
-- el contenido volverá a ser necesario en otros chats;
-- mezclarlo en otro archivo dificultaría encontrarlo;
-- existe una integración nueva, migración o procedimiento recurrente.
+- subsistema con reglas propias;
+- integración o procedimiento recurrente;
+- tema sin fuente de verdad;
+- contenido necesario para futuros chats;
+- migración, operación o recuperación que no cabe claramente en otro documento.
 
-No crear un documento nuevo para una nota de una sola línea que pertenece
-claramente a un archivo existente.
+Pasos:
 
-## Pasos al crear un documento
+1. nombre descriptivo en mayúsculas y guiones;
+2. explicar propósito, contratos, seguridad, pruebas y pendientes;
+3. enlazar en `docs/README.md`;
+4. añadir a la tabla de `AGENTS.md`;
+5. enlazar desde documentos relacionados;
+6. registrar en `CHANGELOG.md`.
 
-1. Usar un nombre descriptivo en mayúsculas y guiones, por ejemplo
-   `PAYMENTS.md`.
-2. Explicar objetivo, fuente de verdad, contratos, flujos, seguridad, pruebas y
-   pendientes aplicables.
-3. Enlazarlo en `docs/README.md`.
-4. Añadirlo a la tabla de lectura de `AGENTS.md`.
-5. Enlazarlo desde otros documentos relacionados.
-6. Registrar su creación en `docs/CHANGELOG.md`.
+## Propietarios documentales
 
-Un archivo que no está enlazado en el índice se considera documentación
-incompleta.
+| Cambio              | Archivos mínimos                                                        |
+| ------------------- | ----------------------------------------------------------------------- |
+| arquitectura        | `ARCHITECTURE`, `PROJECT-STRUCTURE`, `DECISIONS`, `STATUS`, `CHANGELOG` |
+| Prisma/MySQL        | `DATABASE`, `DATA-CATALOG`, `SECURITY`, `VALIDATION`, `CHANGELOG`       |
+| sincronización      | `CATALOG-SYNC`, `SERVER-API`, `SECURITY`, `STATUS`, `CHANGELOG`         |
+| interfaz            | `FRONTEND`, `DESIGN-SYSTEM`, `USER-FLOWS`, `VALIDATION`, `CHANGELOG`    |
+| MotoBot             | `AI-BOT`, `SERVER-API`, `SECURITY`, `USER-FLOWS`, `CHANGELOG`           |
+| despliegue          | `DEPLOYMENT`, `SECURITY`, `STATUS`, `VALIDATION`, `CHANGELOG`           |
+| contenido/contactos | `CONTENT-GUIDE`, `STATUS`, `CHANGELOG`                                  |
+| nueva decisión      | `DECISIONS`, documento temático, `STATUS`, `CHANGELOG`                  |
 
-## Propietario documental por tipo de cambio
+Son mínimos, no límites.
 
-| Cambio | Archivos mínimos |
-| --- | --- |
-| interfaz o responsive | `FRONTEND.md`, `DESIGN-SYSTEM.md`, `STATUS.md`, `CHANGELOG.md` |
-| flujo de cliente | `USER-FLOWS.md`, `STATUS.md`, `CHANGELOG.md` |
-| producto o precio | `DATA-CATALOG.md`, `DECISIONS.md` si cambia regla, `CHANGELOG.md` |
-| API o servidor | `SERVER-API.md`, `ARCHITECTURE.md`, `SECURITY.md`, `CHANGELOG.md` |
-| MotoBot | `AI-BOT.md`, `USER-FLOWS.md`, `SECURITY.md`, `CHANGELOG.md` |
-| importación o SQLite | `DATA-CATALOG.md`, `DEVELOPMENT.md`, `SECURITY.md`, `CHANGELOG.md` |
-| contenido/contactos | `CONTENT-GUIDE.md`, `STATUS.md`, `CHANGELOG.md` |
-| arquitectura | `ARCHITECTURE.md`, `PROJECT-STRUCTURE.md`, `DECISIONS.md`, `STATUS.md`, `CHANGELOG.md` |
-| nuevo subsistema | nuevo `.md`, `README.md`, `AGENTS.md`, `STATUS.md`, `DECISIONS.md`, `CHANGELOG.md` |
+## Consulta de solo lectura
 
-La tabla indica mínimos; actualizar cualquier otro archivo que quede afectado.
-
-## Consultas de solo lectura
-
-Una respuesta que solo explica o audita puede no modificar Markdown si:
+Puede terminar sin modificar Markdown si:
 
 - no cambió el proyecto;
-- no se descubrió una regla, riesgo o estado nuevo;
+- no descubrió información nueva;
 - la memoria ya era correcta.
 
-Si la auditoría descubre información útil nueva, actualizar la memoria aunque no
-se cambie código.
+Si descubre una contradicción, riesgo o estado útil, debe actualizar la memoria
+si la solicitud permite cambios.
 
-## Calidad
+## Calidad y seguridad
 
 La documentación debe:
 
 - estar en español claro;
-- usar rutas relativas y portables;
-- distinguir estado actual de propuesta;
-- incluir fecha en snapshots de estado;
-- evitar duplicar valores que cambian con frecuencia;
-- no incluir contraseñas, claves, credenciales, costos o proveedores;
-- contener comandos seguros y reproducibles;
-- enlazar fuentes internas relevantes.
+- usar rutas relativas;
+- separar estado actual de objetivo;
+- fechar snapshots;
+- evitar duplicar valores cambiantes;
+- no incluir hosts, usuarios, claves, costos, proveedores o clientes;
+- usar ejemplos ficticios;
+- contener comandos reproducibles;
+- enlazar fuentes internas.
 
-## Validación
+## Validación documental
 
-Al cerrar:
-
-1. enumerar todos los `.md`;
-2. comprobar que cada documento temático aparece en `docs/README.md`;
-3. comprobar que cada enlace local existe;
-4. buscar valores sensibles conocidos;
-5. comprobar que `AGENTS.md`, `STATUS.md`, `DECISIONS.md` y `CHANGELOG.md` no se
-   contradicen;
-6. revisar que la fecha del estado sea correcta.
-
+1. Enumerar Markdown.
+2. Confirmar que todos aparecen en el índice cuando corresponda.
+3. Comprobar que cada enlace local existe.
+4. Buscar rutas absolutas privadas y patrones de secreto.
+5. Comparar `AGENTS`, `STATUS`, `DECISIONS` y `CHANGELOG`.
+6. Revisar fecha y estado.
+7. Reportar el resultado.

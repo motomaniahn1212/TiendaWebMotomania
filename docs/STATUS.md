@@ -1,128 +1,154 @@
 # Estado actual
 
-Última auditoría: **2026-07-30**, zona horaria de Honduras.
+Última actualización documental: **2026-07-30**, zona horaria de Honduras.
 
-## Resumen verificable
+## Resumen
 
-| Área | Estado |
-| --- | --- |
-| etapa | diseño y desarrollo local |
-| servidor | activo con Node en `http://localhost:8765` durante la auditoría |
-| fuente de catálogo | `sqlite-dev` |
-| productos | 100 |
-| imágenes importadas | 100: 79 JPG y 21 PNG |
-| distribución | 81 Accesorios, 17 Cascos, 2 Guantes |
-| cascos con tallas | 17 de 17 |
-| paginación | 4 productos por página; 25 páginas en “Todos” |
-| carrito | localStorage `motomania-cart-v2` |
-| IA | interfaz lista; `aiConfigured: false` durante la auditoría |
-| producción | no preparada ni publicada |
+| Área               | Estado                                                                   |
+| ------------------ | ------------------------------------------------------------------------ |
+| producto           | catálogo, carrito y WhatsApp implementados; sin login ni pagos           |
+| capacidad objetivo | diseñado para ~5,000 productos y miles de visitas mensuales              |
+| arquitectura       | stack aprobado con condiciones; ver auditoría                            |
+| origen             | SQL Server privado; integración real no ejecutada                        |
+| sincronización     | reanudable, transaccional y protegida localmente; corrida real pendiente |
+| imágenes           | optimizador y verificador presentes; publicador/CDN real pendiente       |
+| hosting            | Hostinger condicionado al diagnóstico y hPanel del plan real             |
+| MotoBot            | implementación local; servicio real y límites externos pendientes        |
+| producción         | no publicada                                                             |
+| migración          | código migrado; infraestructura, datos y validación externa pendientes   |
 
-El catálogo y MotoBot se cargan al iniciar `server.js`. Si cambian los datos o
-`.env`, se debe reiniciar el servidor.
+## Estado de la evidencia
 
-## Funciones terminadas
+| Verificación                    | Evidencia local más reciente                                        |
+| ------------------------------- | ------------------------------------------------------------------- |
+| pruebas unitarias               | candidata: 29 archivos, 108/108 pruebas                             |
+| E2E                             | candidata: 100 total, 85 pasaron, 15 omitidos, 0 fallos             |
+| carga local con 5,000 productos | candidata: 100 páginas + 30 búsquedas, 0 errores                    |
+| latencia de carga local         | candidata: p95 página 397.4 ms; búsqueda 441.1 ms                   |
+| Lighthouse móvil                | candidata: 93 rendimiento, 100 accesibilidad, 96 prácticas, 100 SEO |
+| lint y TypeScript               | pasaron en la comprobación local más reciente                       |
+| `npm run validate` integrado    | pasó; build aislado Next.js 16.2.12, no build productivo            |
+| Prisma                          | esquema válido                                                      |
+| escaneo de secretos             | 0 hallazgos de alta confianza                                       |
+| visual 360/768/1440             | pendiente de revisión final                                         |
+| auditoría de producción         | 0 vulnerabilidades                                                  |
+| auditoría completa              | 9 altas transitivas del toolchain de ESLint; seguimiento abierto    |
+| MySQL/SQL Server/CDN reales     | no ejecutado                                                        |
+| despliegue/Hostinger            | no ejecutado                                                        |
+| backup/restore                  | no ejecutado                                                        |
+| entrega Git                     | P1 pendiente hasta commit, remoto y rama protegida                  |
 
-- inicio responsive con logo centrado en móvil;
-- catálogo real de desarrollo con búsqueda, filtros y paginación compacta;
-- tarjetas completas que abren una página de producto;
-- página independiente de producto;
-- precios regular, dúo y mayorista;
-- tallas generadas desde datos y obligatorias en cascos;
-- carrito persistente con stepper, subtotal, niveles de precio y sugerencias;
-- checkout por WhatsApp sin pedir nombre ni teléfono dentro del carrito;
-- formulario de compatibilidad;
-- formulario visible de solicitud mayorista;
-- ubicación, horario, mapa y video de llegada;
-- MotoBot en inicio y producto, con handoff condicional;
-- servidor local para PC y celular en la misma red;
-- importación de 100 productos a una SQLite pública y saneada;
-- memoria persistente en `AGENTS.md` y `docs/`, con lectura y actualización
-  obligatorias para tareas futuras.
+Estas cifras son evidencia de una ejecución local de la versión candidata, no
+métricas de producción ni aprobación para publicar. Las nueve alertas de
+desarrollo provienen de la cadena transitiva
+ESLint/minimatch/brace-expansion; no afectan el árbol de dependencias de
+producción, pero tampoco se ocultan ni se resolverán con
+`npm audit fix --force`. El build aprobado es el aislado de QA, no un artefacto
+desplegable.
 
-## Comportamientos que se deben preservar
+## Decisiones cerradas
 
-- ficha independiente, no modal;
-- botón “Agregar” también para cascos; la talla se elige en la ficha;
-- regular 1, dúo 2+, mayorista 10+ del mismo producto;
-- visita limpia al inicio comienza arriba;
-- asesores ocultos hasta que MotoBot recomiende handoff;
-- confirmación humana de existencia, talla, compatibilidad y precio final;
-- experiencia móvil prioritaria sin romper escritorio.
-- ninguna modificación se cierra sin actualizar la documentación relacionada.
+- Next.js 16, React 19, TypeScript estricto y Tailwind CSS 4.
+- Prisma 7 y MySQL/MariaDB como réplica pública.
+- SQL Server privado con usuario `SELECT` sobre una vista autorizada.
+- Publicación por staging, checksum, mutex, estado `PUBLISHING` y commit atómico.
+- Solicitudes reanudables con `requestId` determinista; lotes de hasta 250 y
+  7 MiB firmados, con un límite servidor de 8 MiB.
+- Ventana de origen cerrada con `SYSUTCDATETIME()`, cursor solo tras éxito y
+  solapamiento incremental de cinco minutos.
+- Ledger `ProductIdentity` para impedir que ID, SKU o slug históricos se
+  reasignen.
+- Guardia de sincronización completa por mínimo y caída porcentual; el override
+  manual exige motivo firmado y queda en el historial.
+- Imágenes WebP/AVIF en almacenamiento/CDN, nunca como binarios MySQL.
+- Catálogo paginado de 24–48 resultados y pool máximo de ocho conexiones.
+- MotoBot recibe como máximo 10 productos relevantes.
+- Carrito local y WhatsApp; sin login, pago u orden persistida.
+- Sin NestJS, microservicios, Redis, Docker, Kubernetes ni Elasticsearch en esta
+  etapa.
 
-## Deuda técnica conocida
+## Implementación local presente
 
-### Prioridad alta antes de producción
+Existe código y cobertura local para:
 
-1. El servidor local escucha en `0.0.0.0`, no tiene TLS ni autenticación y no debe
-   exponerse a Internet.
-2. La conexión de importación pide intención de solo lectura, pero la garantía
-   real debe ser un usuario SQL con permisos `SELECT` mínimos y una vista pública.
-3. La lista de archivos bloqueados en `server.js` debe normalizar mayúsculas y
-   minúsculas en Windows.
-4. Mover todos los identificadores de conexión fuera del script de importación.
-5. Evitar servir documentación y archivos Markdown como estáticos.
-6. Confirmar con el negocio el significado real de las tarifas RMS usadas como
-   dúo y mayorista.
+- inicio, catálogo, categorías desde repositorio, búsqueda y ficha dinámica;
+- 404 real, metadatos, Open Graph, sitemap y datos estructurados;
+- carrito v3, variantes, niveles 1/2/10 y recálculo en servidor;
+- compatibilidad, mayoreo y salida a WhatsApp sin persistir órdenes o leads;
+- MotoBot con contexto limitado, salida estructurada, límites y handoff;
+- Prisma/MySQL, índices, pool, staging, nonces, mutex e identidades históricas;
+- agente SQL Server de solo lectura, ventana superior, cursor reanudable,
+  allowlist, diagnóstico e imágenes por hash;
+- límites de cuerpo, conteo y tamaño; guardia contra vaciados masivos y override
+  explícito auditable;
+- headers y digest de sync autenticados antes del body; después se consumen
+  nonce/cuota y se limita el proceso a dos cuerpos simultáneos, 8 MiB y 30
+  segundos, con verificación final del SHA-256 real;
+- imágenes limitadas a 25 MiB y 40 megapíxeles, deduplicadas por operación y
+  verificadas de forma fail-closed antes de publicar el catálogo;
+- arranque público que bloquea el catálogo demo y configuración de producción
+  incompleta;
+- repositorio y `/api/health` fail-closed aunque se omita el wrapper: MySQL es
+  obligatorio salvo demo explícito con URL loopback; health responde `503`;
+- health con single-flight/caché de 10 segundos y pool MySQL con timeouts de
+  adquisición, conexión y socket de 5 segundos;
+- confianza de proxy configurable y validada por IP, con límites por cliente y
+  circuito global por 10 minutos: chat 12/300, búsqueda 120/3,000 y carrito
+  60/1,500;
+- body de chat/carrito limitado a 15 segundos y gates de operación completa por
+  proceso: 24 para MotoBot y 64 para carrito;
+- errores de producción saneados sin mensaje/path concreto y logging directo de
+  Prisma desactivado fuera de desarrollo;
+- CI, unitarias, E2E multiproyecto, accesibilidad y carga controlada.
 
-### Mantenimiento de interfaz
+La presencia de estas piezas no sustituye la reejecución final ni las pruebas
+externas. Alcance, mitigaciones y diferencias están en
+[ARCHITECTURE-AUDIT.md](ARCHITECTURE-AUDIT.md).
 
-1. `styles.css` acumula muchas capas de overrides y CSS sin uso.
-2. Queda CSS antiguo para modal de producto, categorías, promoción e historia.
-3. `styles.css` aún contiene estilos viejos del widget y `bot.css` los redefine.
-4. El orden visible de secciones depende de que `script.js` mueva `#productos`.
-5. `searchPanel` y `searchClose` no tienen un flujo funcional.
-6. Falta focus trap o `inert` en carrito, menú y bot.
-7. La página de producto no devuelve un 404 HTTP real para un ID inexistente.
-8. El año máximo del formulario de compatibilidad está fijado en 2026.
+El prototipo raíz obsoleto fue retirado. Sigue recuperable desde el commit Git
+`ee96a20`; `.data/` y `assets/catalog/` son muestras locales ignoradas.
 
-### Datos y rendimiento
+## Pendientes para producción
 
-1. Las imágenes importadas ocupan aproximadamente 28.6 MB y todavía no se
-   optimizan en un pipeline.
-2. El importador puede dejar imágenes huérfanas o parciales si la importación
-   falla.
-3. El builder debe validar con más rigor categorías, rangos de precios e imágenes.
-4. El catálogo solo se recarga al reiniciar el servidor.
-5. MotoBot incorpora el catálogo completo en sus instrucciones; eso no escala a
-   miles de productos.
-6. No hay pruebas automáticas, lint ni build de producción.
+1. Aplicar las cuatro migraciones Prisma, incluido `ProductIdentity`, en MySQL
+   limpio y en una copia existente.
+2. Ejecutar `catalog:dry-run`, full e incremental contra la vista SQL autorizada.
+3. Confirmar réplica real <1.5 GB e imágenes optimizadas <35 GB.
+4. Integrar el publicador, conectar el CDN y validar de forma fail-closed las
+   5,000 imágenes reales; el repositorio todavía verifica, pero no sube archivos.
+5. Diseñar y comprobar CSP sin romper render, caché ni integraciones.
+6. Completar la revisión visual final; repetir la validación integrada si cambia
+   código después de esta evidencia.
+7. Probar MotoBot con una clave real sin registrar conversaciones sensibles.
+8. Confirmar límites, nombre del plan y runtime vigentes en hPanel antes de
+   contratar.
+9. Configurar rama protegida, despliegue, dominio, HTTPS y monitoreo; definir
+   `NEXT_PUBLIC_SITE_URL` correctamente antes de `npm run build` y medir en
+   staging el valor real de `TRUSTED_PROXY_HOPS`.
+10. Medir falsos `429` por CGNAT móvil hondureño antes de ajustar cuotas o
+    diseñar un identificador anónimo firmado combinado con IP.
+11. Configurar y probar en el proxy/WAF los límites de sync para body, timeout,
+    tasa y concurrencia; evaluar allowlist o mTLS.
+12. Ensayar rollback de app, sync completa corregida y backup/restore de MySQL.
 
-## Archivos legacy o no activos
+El `.next` creado por `build:validation` es solo QA. No se publica: el entorno
+destino debe ejecutar un `npm run build` nuevo con variables reales.
 
-- `Nuevo Documento de texto.html`: prototipo antiguo, no enlazado desde la web
-  actual. No modificar ni reactivar salvo solicitud explícita.
-- bloques `.product-modal*` en `styles.css`: interfaz anterior reemplazada por
-  `producto.html`.
-- estilos de categorías, promoción e historia sin HTML activo.
+Si los datos o imágenes exceden sus límites, el destino cambia a Azure SQL/Blob
+sin modificar la interfaz ni los contratos de repositorio.
 
-## Próximas mejoras recomendadas
+## Criterios de lanzamiento
 
-1. Consolidar contactos públicos en una configuración única.
-2. Limpiar y modularizar CSS en una tarea dedicada.
-3. Optimizar las 100 imágenes a WebP/AVIF y generar tamaños responsive.
-4. Añadir pruebas automáticas de catálogo, precios, carrito y rutas.
-5. Endurecer servidor e importación antes de cualquier publicación.
-6. Diseñar la arquitectura de producción separada de RMS.
-7. Activar y probar MotoBot únicamente cuando se decida continuar con IA.
+- catálogo real válido y cero campos prohibidos;
+- una sync fallida conserva el catálogo anterior;
+- una full anormalmente pequeña es rechazada salvo override manual con motivo;
+- ID, SKU y slug históricos no pueden reasignarse;
+- una sync válida pero incorrecta se recupera mediante sync corregida o restore;
+- migración, backup y restauración ensayados;
+- CDN, búsqueda y pool medidos con infraestructura real;
+- ingress privado limitado en el proxy/WAF, no solo dentro de Node;
+- Lighthouse móvil ≥90 rendimiento y ≥95 en accesibilidad, SEO y buenas prácticas;
+- smoke test HTTPS y monitoreo activos.
 
-## Cómo comprobar que este estado sigue vigente
-
-```powershell
-Invoke-RestMethod http://localhost:8765/api/health
-```
-
-El resultado esperado en este punto incluye:
-
-```json
-{
-  "ok": true,
-  "aiConfigured": false,
-  "catalogSource": "sqlite-dev",
-  "catalogProducts": 100
-}
-```
-
-`aiConfigured` puede cambiar cuando se active la clave privada. No copiar ni
-inspeccionar esa clave para verificarlo.
+Mover un pendiente a terminado solo con evidencia ejecutada; nunca con
+“debería funcionar”.

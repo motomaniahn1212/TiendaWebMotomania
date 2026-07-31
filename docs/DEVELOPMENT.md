@@ -2,168 +2,207 @@
 
 ## Requisitos
 
-- Windows para el importador PowerShell actual.
-- Node moderno con `node:sqlite` y `fetch`.
+- Node.js 24 LTS.
+- npm.
+- MySQL/MariaDB de desarrollo.
 - Navegador moderno.
-- Acceso autorizado a RMS únicamente para una importación puntual.
+- Windows o un entorno compatible para el agente privado si debe leer SQL
+  Server.
 
-La versión comprobada fue Node 24.18.0.
+No se necesita acceso a SQL Server para desarrollar la interfaz. Usar fixtures o
+una réplica local saneada.
 
-## Iniciar
+Si `DATABASE_URL` no está definida, el repositorio solo puede usar
+`src/data/demo-products.ts` cuando se configuran explícitamente
+`CATALOG_ALLOW_DEMO=true` y una `NEXT_PUBLIC_SITE_URL` loopback. Copiar
+`.env.example` y dejar `CATALOG_ALLOW_DEMO=false` falla cerrado a propósito.
+Producción siempre usa `false`.
 
-Desde PowerShell:
-
-```powershell
-npm start
-```
-
-O con doble clic:
-
-```text
-INICIAR-MOTOMANIA.bat
-```
-
-Abrir:
-
-```text
-http://localhost:8765
-```
-
-Para probar en celular, usar la dirección de red que imprime el servidor y estar
-en la misma red local.
-
-No iniciar una segunda instancia si el puerto ya está en uso.
-
-## Configuración local
-
-Copiar los nombres de `.env.example` a `.env` y completar únicamente en el equipo
-autorizado.
-
-No:
-
-- compartir `.env`;
-- pegar una clave en HTML/JS;
-- imprimir la clave para probar;
-- guardar credenciales SQL en documentación.
-
-Después de cambiar `.env`, reiniciar el servidor.
-
-## Comprobar el servidor
+## Primer inicio
 
 ```powershell
-Invoke-RestMethod http://localhost:8765/api/health
+npm install
+Copy-Item .env.example .env.local
 ```
 
-Catálogo:
+Completar valores únicamente en el equipo autorizado, sin pegarlos en un chat.
+Si todavía no hay MySQL local, cambiar únicamente para esa prueba:
+
+```dotenv
+NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000
+CATALOG_ALLOW_DEMO=true
+```
+
+Luego:
 
 ```powershell
-$catalog = Invoke-RestMethod http://localhost:8765/api/products
-$catalog.count
-$catalog.source
+npx prisma generate
+npx prisma migrate dev
+npm run dev
 ```
 
-## Construir SQLite desde un snapshot saneado
+Abrir la URL local que muestre Next.js.
+
+Si la migración todavía no terminó y falta alguno de estos scripts, registrarlo
+como pendiente; no volver a ampliar el servidor heredado para simular producción.
+
+## Variables
+
+`.env.example` documenta nombres y propósito. Los valores reales viven en un
+archivo ignorado o en el almacén del entorno.
+
+Separación:
+
+- aplicación: MySQL, OpenAI y configuración web;
+- agente privado: SQL Server, HMAC y endpoint de sync;
+- CI: solo secretos necesarios para pruebas/despliegue.
+
+No leer o imprimir un `.env` para diagnosticar. Comprobar presencia con mensajes
+booleanos saneados.
+
+Nombres actuales de la aplicación:
+
+- `NEXT_PUBLIC_SITE_URL`, `CATALOG_ALLOW_DEMO` y `CATALOG_DEMO_SIZE`;
+- `DATABASE_URL`;
+- `CATALOG_SYNC_SECRET`;
+- `CATALOG_FULL_SYNC_MIN_PRODUCTS` y
+  `CATALOG_FULL_SYNC_MAX_DROP_PERCENT`;
+- `TRUSTED_PROXY_HOPS` y `RATE_LIMIT_SALT`;
+- `OPENAI_API_KEY`;
+- `OPENAI_MODEL`;
+- `ASSISTANT_SAFETY_SALT`.
+
+Nombres actuales exclusivos del agente:
+
+- `RMS_SQL_SERVER`, `RMS_SQL_PORT`, `RMS_SQL_DATABASE`, `RMS_SQL_USER`,
+  `RMS_SQL_PASSWORD` y `RMS_SQL_PUBLIC_VIEW`;
+- `RMS_IMAGE_SOURCE_ROOT`, `CATALOG_IMAGE_OUTPUT_DIR` y
+  `CATALOG_IMAGE_PUBLIC_BASE_URL`;
+- `CATALOG_IMAGE_PUBLICATION_MODE`, `CATALOG_SYNC_BASE_URL`,
+  `CATALOG_SYNC_CURSOR_FILE` y `CATALOG_SYNC_SECRET`.
+
+Los nombres se pueden documentar; sus valores reales no.
+
+Next.js local carga `.env.local`. `tsx tools/catalog-sync/index.ts` **no** carga
+ese archivo automáticamente: PowerShell, la tarea programada o el almacén de
+secretos del equipo debe inyectar las variables del agente en el proceso.
+
+`NEXT_PUBLIC_SITE_URL` queda incorporada durante el build. En producción se
+define antes de `npm run build`. `TRUSTED_PROXY_HOPS` es obligatorio fuera del
+modo demo y el valor real se mide en staging; `1` en `.env.example` es solo una
+muestra.
+
+## Build de validación y build real
+
+`npm run validate` termina con `build:validation`: ejecuta Next.js con demo
+explícito, URL loopback y sin DB/OpenAI para ser reproducible. El directorio
+`.next` que deja es solo QA y **no se despliega**.
+
+El proveedor debe ejecutar un build nuevo:
 
 ```powershell
-node scripts/build-dev-catalog.js .data/rms-public-products.json
+npm run build
 ```
 
-Después reiniciar Node.
+Ese comando usa las variables reales, queda fail-closed y debe ejecutarse con
+`NEXT_PUBLIC_SITE_URL` definitiva, MySQL y demás configuración productiva.
 
-## Importar una copia de desarrollo desde RMS
+## Prisma
 
-Solo con autorización, en una red privada y con usuario de permisos reales
-`SELECT`:
+Después de modificar el esquema:
 
 ```powershell
-.\scripts\import-rms-dev.ps1 `
-  -Server '<host_autorizado>' `
-  -Database '<base_autorizada>' `
-  -User '<usuario_solo_lectura>' `
-  -Limit 100
+npx prisma format
+npx prisma validate
+npx prisma migrate dev --name <nombre_descriptivo>
+npm run validate
 ```
 
-Si no se define una contraseña temporal en el entorno, el script la pide de forma
-segura. No escribirla en el comando, historial o Markdown.
+Revisar el SQL generado. No editar una migración ya aplicada en producción.
 
-La operación:
+## Agente de catálogo
 
-1. genera imágenes;
-2. genera snapshot público;
-3. valida allowlist;
-4. construye SQLite;
-5. requiere reinicio.
+Ubicación: `tools/catalog-sync/`.
 
-## Cambiar productos durante diseño
+Modos previstos:
 
-Opción preferida:
+```powershell
+npm run catalog:dry-run
+npm run catalog:sync -- --full
+npm run catalog:sync -- --incremental --since=<fecha-ISO>
+npm run catalog:sync -- --full --allow-large-catalog-drop="<motivo explícito>"
+```
 
-1. regenerar el snapshot saneado;
-2. reconstruir SQLite;
-3. reiniciar.
+- `--dry-run`: lee, sanea, valida y reporta; no publica.
+- `--full`: snapshot completo, normalmente nocturno.
+- `--incremental --since=<ISO>`: primera ventana incremental explícita si aún no
+  existe cursor.
+- `--allow-large-catalog-drop=<motivo>`: excepción manual solo para full; exige
+  12–240 caracteres y queda firmada/auditada.
 
-No editar `.data/motomania-dev.sqlite` manualmente.
+El agente consulta solo la vista pública configurada en el entorno, con conexión
+cifrada y usuario `SELECT`. Cierra la lectura con `SYSUTCDATETIME()`, envía lotes
+de máximo 250 y 7 MiB y avanza el cursor únicamente tras publicación correcta.
+Los incrementales con cursor solapan cinco minutos. No escribir credenciales como
+argumentos.
 
-Para un demo totalmente aislado se puede cambiar el fallback de `catalog.js`, pero
-no mezclar IDs demo con IDs RMS sin limpiar el carrito.
+## Datos de prueba
 
-## Cambiar el contrato de producto
+Mantener fixtures:
 
-Actualizar en conjunto:
+- producto sin variante;
+- casco con varias tallas;
+- tres niveles de precio;
+- imagen válida y fallback;
+- producto inactivo;
+- texto largo y caracteres hondureños;
+- catálogo generado de 5,000 productos.
 
-1. query y objeto del importador;
-2. allowlist del builder;
-3. esquema e insert SQLite;
-4. mapper de `server.js`;
-5. fallback y helpers de `catalog.js`;
-6. render de inicio y ficha;
-7. contexto de MotoBot;
-8. documentación y pruebas.
+Los fixtures no contienen copias privadas ni datos de clientes.
 
-Un campo nuevo debe ser clasificado como público antes de llegar al navegador.
+## Añadir una función
 
-## Agregar una categoría
+1. Identificar la feature propietaria.
+2. Definir esquema Zod y tipos de entrada/salida.
+3. Mantener Prisma y secretos en servidor.
+4. Reutilizar componentes/tokens.
+5. Añadir pruebas unitarias e integración.
+6. Añadir E2E si cambia un flujo.
+7. Ejecutar la puerta de validación.
+8. Actualizar memoria y changelog.
 
-Revisar:
+## Cambios sensibles
 
-- importador o mapeo;
-- botón de filtro en `index.html`;
-- lógica de `script.js`;
-- colores o fallback visual;
-- búsqueda;
-- MotoBot;
-- pruebas y documentación.
+Producto/precio:
 
-## Cambiar contactos
+- esquema Prisma y migración;
+- allowlist de sync;
+- DTO/API;
+- servicio de precios;
+- UI, bot y pruebas.
 
-Hoy están duplicados. Seguir el mapa de [CONTENT-GUIDE.md](CONTENT-GUIDE.md) y
-probar cada enlace. No asumir que editar un solo archivo actualiza toda la web.
+Categoría:
 
-## Reinicio y caché
+- modelo y sync;
+- filtros y URL;
+- búsqueda, sitemap y pruebas.
 
-- catálogo y contexto de IA se mantienen en memoria;
-- CSS/JS/HTML usan `no-cache`;
-- `/catalog.js` usa `no-store`;
-- imágenes pueden cachearse una hora.
+Contacto:
 
-Si una imagen no cambia visualmente al reemplazarla, recargar sin caché o cambiar
-el nombre.
+- configuración pública única;
+- header, formularios, WhatsApp, bot y footer;
+- no duplicar números en documentación.
 
-## Archivos que no deben tocarse por accidente
+## Cierre
 
-- `.env`;
-- `.data/*`;
-- `assets/catalog/*`;
-- `Nuevo Documento de texto.html`;
-- CSS legacy sin HTML activo.
+Seguir [VALIDATION.md](VALIDATION.md). El reporte final debe incluir:
 
-## Cierre de una tarea
+| Verificación       | Resultado                        |
+| ------------------ | -------------------------------- |
+| `npm run validate` | pasó/falló/no ejecutado + motivo |
+| E2E                | escenarios y resultado           |
+| visual             | anchos revisados                 |
+| seguridad          | secretos/campos prohibidos       |
+| documentación      | archivos y enlaces               |
 
-1. cumplir [DOCUMENTATION-POLICY.md](DOCUMENTATION-POLICY.md);
-2. ejecutar [TESTING.md](TESTING.md) en proporción al cambio;
-3. actualizar `STATUS.md`;
-4. registrar una decisión si cambió arquitectura;
-5. añadir una entrada a `CHANGELOG.md` si la mejora es material;
-6. crear y enlazar un documento temático si aún no existe;
-7. validar todos los enlaces Markdown;
-8. explicar al usuario qué cambió y qué queda pendiente.
+Una tarea no está terminada si el reporte oculta validaciones faltantes.

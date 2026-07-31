@@ -1,133 +1,182 @@
-# Arquitectura
+# Arquitectura de producción
+
+## Objetivo
+
+Servir un catálogo público de alrededor de 5,000 productos a miles de visitas
+mensuales sin exponer la base comercial. El diseño permite empezar en Hostinger
+Business y cambiar posteriormente la infraestructura sin reescribir la interfaz.
+
+Esta es la arquitectura objetivo. La separación entre lo implementado y las
+integraciones que aún requieren infraestructura real está en
+[ARCHITECTURE-AUDIT.md](ARCHITECTURE-AUDIT.md).
 
 ## Vista general
 
-Motomanía es una aplicación web multipágina sin framework. El navegador recibe
-HTML, CSS y JavaScript nativo. Un servidor Node local agrega dos capacidades:
-
-1. servir un catálogo saneado desde SQLite;
-2. mantener la clave y la llamada a OpenAI fuera del navegador.
-
 ```mermaid
 flowchart LR
-    U["Cliente en PC o celular"] --> N["server.js"]
-    N --> H["HTML, CSS, JS e imágenes"]
-    N --> C["/catalog.js y /api/products"]
-    N --> A["/api/chat"]
-    S[(".data/motomania-dev.sqlite")] --> N
-    A --> O["OpenAI Responses API"]
-    H --> B["index.html o producto.html"]
-    C --> B
+    S[("SQL Server privado")] -->|"SELECT sobre vista pública"| L["Agente privado de sincronización"]
+    L -->|"HTTPS + HMAC\n≤250 y ≤7 MiB"| A["API privada de sync"]
+    A --> T[("Tablas de preparación")]
+    T -->|"validación y commit atómico"| M[("MySQL público")]
+    L -->|"optimiza solo cambios"| I["Almacenamiento / CDN"]
+    U["Cliente"] --> N["Next.js 16"]
+    N -->|"consultas paginadas"| M
+    N --> I
+    N --> C["Caché de páginas y consultas"]
+    N --> B["MotoBot"]
+    B -->|"máximo 10 productos"| O["OpenAI"]
 ```
 
-## Capas
+## Componentes y límites
 
-| Capa | Archivos | Responsabilidad |
-| --- | --- | --- |
-| presentación | `index.html`, `producto.html` | estructura y contenido visible |
-| estilos | `styles.css`, `producto.css`, `bot.css` | diseño responsive y estados |
-| interacción | `script.js`, `producto.js`, `bot.js` | DOM, carrito, formularios y chat |
-| dominio cliente | `catalog.js` | productos, precios, talla y persistencia del carrito |
-| servidor | `server.js` | estáticos, catálogo, validaciones y proxy de IA |
-| datos de desarrollo | `.data/*.json`, `.data/*.sqlite`, `assets/catalog/` | copia pública y saneada |
-| integración manual | `scripts/*` | extraer, validar y construir la copia local |
+| Componente         | Responsabilidad                                      | No debe hacer                                                 |
+| ------------------ | ---------------------------------------------------- | ------------------------------------------------------------- |
+| navegador          | páginas, búsqueda, carrito local y salida a WhatsApp | conectarse a bases o confiar en precios enviados por sí mismo |
+| Next.js            | render, API, metadatos, caché, validación y MotoBot  | consultar SQL Server                                          |
+| Prisma/MySQL       | réplica del catálogo público e historial de sync     | almacenar imágenes binarias o datos internos                  |
+| agente privado     | leer la vista autorizada, sanear, firmar y enviar    | servir tráfico público o escribir en SQL Server               |
+| almacenamiento/CDN | imágenes optimizadas e inmutables                    | guardar credenciales en URLs                                  |
+| OpenAI             | redactar orientación a partir de contexto limitado   | recibir el catálogo completo o datos privados                 |
 
-## Flujo de catálogo en tiempo de ejecución
+## Aplicación pública
 
-```mermaid
-sequenceDiagram
-    participant B as Navegador
-    participant N as server.js
-    participant D as SQLite local
+- Runtime: Node.js 24 LTS.
+- Framework: Next.js 16 App Router y React 19.
+- Lenguaje: TypeScript estricto.
+- Base: Prisma 7 con MySQL/MariaDB.
+- Estilos: Tailwind CSS 4 y componentes accesibles selectivos.
+- Validación de entradas: Zod.
+- Imágenes: metadatos en MySQL; archivo WebP/AVIF en CDN.
+- Alojamiento inicial: Hostinger Business con proceso Node y HTTPS.
 
-    N->>D: Lee todos los productos al arrancar
-    B->>N: GET /catalog.js
-    N-->>B: window.__MOTOMANIA_PRODUCTS__ + runtime catalog.js
-    B->>B: Publica window.MotomaniaCatalog
-    B->>B: Renderiza catálogo, ficha y carrito
+El código local genera variantes de imagen y bloquea una sync si las URLs
+públicas no responden, pero **no incluye todavía el publicador** que transfiere
+los archivos al almacenamiento/CDN. Esa integración es una puerta de producción.
+
+Rutas principales:
+
+```text
+/                         inicio y destacados
+/productos                catálogo paginado y filtros
+/productos/[slug]         ficha dinámica cacheable
+/api/products             búsqueda pública paginada
+/api/catalog/cart         recálculo del carrito
+/api/chat                 MotoBot
+/api/health               salud sin secretos
+/api/internal/catalog-sync/* sincronización privada firmada
 ```
 
-Puntos importantes:
+El catálogo devuelve 24 productos por defecto y admite hasta 48. La página
+principal carga destacados; nunca descarga los 5,000 productos.
 
-- el catálogo se carga una sola vez al iniciar Node;
-- una reimportación requiere reiniciar el servidor;
-- si no hay SQLite, Node evalúa el fallback de 8 productos de `catalog.js`;
-- si SQLite existe pero está dañada, el arranque falla en vez de usar el fallback;
-- el navegador nunca abre la SQLite.
+Las APIs públicas aplican una cuota por cliente y un circuito global en memoria
+por proceso. La dirección se obtiene de `X-Forwarded-For` contando desde la
+derecha únicamente el número configurado de proxies confiables. Este control es
+adecuado para la instancia inicial, pero no reemplaza el proxy/WAF del proveedor
+ni coordina varias instancias.
 
-## Flujo de importación de desarrollo
+MotoBot y carrito cortan la recepción del body a 15 segundos y limitan toda la
+operación a 24 y 64 ejecuciones simultáneas por proceso, respectivamente.
 
-```mermaid
-flowchart LR
-    R[("RMS SQL Server\norigen externo")] -->|"SELECT controlado"| I["import-rms-dev.ps1"]
-    I --> J[".data/rms-public-products.json"]
-    I --> M["assets/catalog/"]
-    J --> V["build-dev-catalog.js"]
-    V --> Q[(".data/motomania-dev.sqlite")]
-    Q --> N["server.js"]
-```
+## Datos y consistencia
 
-La importación es puntual. No sincroniza stock en tiempo real y no debe ejecutarse
-desde el navegador ni durante una solicitud de cliente.
+SQL Server sigue siendo el sistema de registro comercial. MySQL es una
+proyección pública que puede reconstruirse.
 
-## Flujo de carrito
+Una sincronización:
 
-```mermaid
-flowchart LR
-    G["Tarjeta o ficha"] --> L["MotomaniaCatalog"]
-    L --> S["localStorage\nmotomania-cart-v2"]
-    S --> D["Drawer en inicio"]
-    S --> P["Badge en producto"]
-    D --> W["Mensaje prellenado de WhatsApp"]
-    S --> A["Contexto validado para MotoBot"]
-```
+1. fija un límite superior de origen con `SYSUTCDATETIME()` y crea o reanuda un
+   `CatalogSyncRun` mediante un `requestId` determinista;
+2. autentica headers y digest antes del body; luego recibe en staging lotes de
+   hasta 250 productos y 7 MiB, con corte a 8 MiB, 30 segundos o dos cuerpos
+   simultáneos por proceso y comparación final del hash real;
+3. valida allowlist, tipos, duplicados, conteo y checksum;
+4. comprueba el ledger `ProductIdentity` para impedir reasignar ID, SKU o slug;
+5. en una full, bloquea un catálogo anormalmente pequeño salvo override manual
+   firmado con motivo;
+6. adquiere el mutex, cambia a `PUBLISHING` y publica dentro de una transacción
+   serializable;
+7. en modo completo reemplaza el conjunto publicado; en incremental reemplaza
+   solo los productos recibidos;
+8. invalida la caché y persiste el cursor solo después del commit correcto;
+9. conserva el catálogo anterior ante cualquier error.
 
-El carrito vive en el dispositivo del cliente. No existe una orden persistida en
-backend.
+La sincronización incremental ocurre cada 15 minutos. Una completa nocturna
+reconcilia eliminaciones o diferencias. El incremental repite cinco minutos del
+intervalo anterior para evitar huecos; el proceso es idempotente.
 
-## Flujo de MotoBot
+## Lecturas, búsqueda y caché
+
+- Buscar por SKU, nombre, descripción y categoría mediante índices.
+- Consultar solo columnas públicas y seleccionar únicamente lo necesario.
+- Limitar el pool de aplicación a ocho conexiones.
+- Cortar adquisición, conexión y socket MySQL a cinco segundos.
+- Hacer single-flight del health y cachear su resultado 10 segundos por proceso.
+- Cachear inicio, fichas y consultas repetidas.
+- Invalidar etiquetas de caché únicamente después de una publicación válida.
+- Usar paginación estable; no cargar ni filtrar el catálogo completo en el
+  cliente.
+- Devolver 404 real cuando un slug no existe o está inactivo.
+
+Las metas de carga están en [VALIDATION.md](VALIDATION.md).
+
+La caché local de Next.js es suficiente para una sola instancia con disco
+persistente. Si el alojamiento ejecuta varias instancias, la caché, la
+invalidación por etiquetas y los rate limits en memoria requieren coordinación
+compartida antes de escalar.
+
+## Carrito y cotización
+
+El carrito vive en `localStorage` y guarda identificadores y cantidades, no
+precios confiables. Antes de mostrar o enviar el mensaje:
+
+1. se buscan los productos y variantes vigentes;
+2. se agrupa la cantidad total por producto;
+3. se aplica regular, dúo o mayorista;
+4. se construye una cotización de referencia;
+5. WhatsApp entrega el caso a una persona.
+
+No existen cuenta, pago, orden o historial del cliente en esta fase.
+
+## MotoBot
 
 ```mermaid
 sequenceDiagram
     participant U as Cliente
-    participant B as bot.js
-    participant N as /api/chat
+    participant N as Next.js /api/chat
+    participant D as MySQL
     participant O as OpenAI
 
-    U->>B: Escribe una consulta
-    B->>N: mensajes + carrito + página
-    N->>N: Normaliza historial y carrito
-    N->>O: Instrucciones + contexto saneado
-    O-->>N: JSON estructurado
-    N-->>B: respuesta + sugerencias + handoff
-    alt handoff verdadero
-        B-->>U: Muestra grupo retail o mayoreo
-    else seguir en IA
-        B-->>U: Continúa dentro del chat
-    end
+    U->>N: pregunta + contexto mínimo
+    N->>N: valida tamaño, tasa e historial
+    N->>D: busca productos relevantes LIMIT 10
+    D-->>N: campos públicos
+    N->>O: instrucciones + hasta 10 productos
+    O-->>N: respuesta estructurada
+    N-->>U: respuesta + handoff
 ```
 
-## Límites de confianza
+OpenAI nunca recibe credenciales, datos internos ni los 5,000 productos. El bot
+orienta; una persona confirma disponibilidad, compatibilidad y venta.
 
-1. **Navegador:** todo lo recibido debe considerarse público.
-2. **Servidor local:** puede leer `.env` y SQLite, pero no debe exponerlos.
-3. **Importador:** único componente que toca RMS; debe usar permisos reales de
-   solo lectura.
-4. **OpenAI:** recibe únicamente catálogo público, historial limitado, página y
-   carrito validado.
+## Capacidad y ruta de crecimiento
 
-## Despliegue futuro
+El diseño objetivo es miles de visitas al mes, no miles de personas simultáneas.
+Antes de comprar o publicar se medirá una exportación completa:
 
-La arquitectura actual es apropiada para desarrollo local, no para Internet.
-Antes de producción se necesita decidir:
+- réplica sin imágenes: menos de 1.5 GB;
+- imágenes optimizadas: menos de 35 GB.
 
-- hosting con HTTPS;
-- base o API pública separada de RMS;
-- actualización controlada de inventario;
-- secretos administrados por el entorno;
-- observabilidad, backups y pruebas;
-- política de leads y pedidos;
-- recuperación selectiva de productos para IA.
+Si se supera un umbral, MySQL/almacenamiento cambia a Azure SQL/Blob mediante los
+repositorios del servidor. Si la carga supera de forma sostenida los objetivos,
+se migra el runtime a una plataforma con escalado automático. La UI y los
+contratos públicos permanecen.
 
-No conectar el sitio público directamente a RMS.
+## Arquitectura heredada
 
+El prototipo anterior usaba HTML/CSS/JS nativo, `server.js`, SQLite y un catálogo
+inyectado. Es referencia temporal durante la migración, no arquitectura de
+producción. No ampliar ese flujo salvo para una corrección explícita necesaria
+durante la transición.
+
+Decisiones formales: [DECISIONS.md](DECISIONS.md).

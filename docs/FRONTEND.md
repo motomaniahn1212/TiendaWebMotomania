@@ -2,318 +2,173 @@
 
 ## Modelo de aplicación
 
-La web tiene dos páginas:
+La nueva interfaz usa Next.js 16 App Router, React 19, TypeScript estricto y
+Tailwind CSS 4.
 
-- `index.html`: inicio, catálogo, formularios, ubicación, carrito y MotoBot;
-- `producto.html?id=<id>`: ficha independiente de producto y MotoBot.
+Páginas:
 
-No hay router ni framework. La navegación usa URLs y anchors normales.
+- `/`: inicio, destacados, beneficios, compatibilidad, mayoreo y ubicación;
+- `/productos`: catálogo, búsqueda, filtros y paginación;
+- `/productos/[slug]`: ficha dinámica con metadatos y 404 real.
 
-## Orden visible del inicio
+El prototipo `index.html` / `producto.html?id=` fue retirado. Las URL antiguas se
+redirigen/re-escriben hacia Next.js y `producto.html?id=` conserva una ruta de
+compatibilidad que resuelve el producto por su repositorio.
 
-El orden escrito en `index.html` es:
+## Orden del inicio
 
-1. hero;
-2. beneficios;
-3. compatibilidad;
-4. mayoreo;
-5. ubicación;
-6. productos;
-7. canal de WhatsApp;
-8. footer.
-
-Al iniciar, `script.js` mueve `#productos` antes de `#compatibilidad`. El orden
-que ve el cliente con JavaScript es:
-
-1. header;
+1. encabezado;
 2. hero;
 3. beneficios;
-4. productos;
+4. productos destacados;
 5. compatibilidad;
 6. mayoreo;
 7. ubicación;
 8. canal de WhatsApp;
-9. footer.
+9. pie de página.
 
-No mover o eliminar esos nodos sin ajustar el script. Una mejora futura es poner
-el orden definitivo directamente en HTML.
-
-## Header y navegación
-
-Escritorio:
-
-- topbar hondureña;
-- logo;
-- búsqueda;
-- enlaces a Productos, Para tu moto, Mayoreo y Ubicación;
-- carrito con badge.
-
-Móvil/tablet:
-
-- botón hamburguesa;
-- logo centrado;
-- carrito compacto;
-- búsqueda y enlaces dentro del panel negro.
-
-El menú móvil:
-
-- se posiciona debajo del header;
-- recalcula su posición al hacer scroll o resize;
-- cierra al tocar fuera;
-- cierra al elegir un enlace;
-- cierra con Escape.
-
-## Posición inicial
-
-`script.js` desactiva la restauración automática y lleva arriba una visita limpia.
-No lo hace si:
-
-- la URL tiene hash;
-- la URL tiene `?cart=open`.
-
-Así se evita volver a una posición intermedia al abrir el inicio, pero se respetan
-enlaces directos y la apertura del carrito desde la ficha.
+El orden debe existir en el árbol React; no se reordena el DOM después de cargar.
 
 ## Catálogo
 
-### Estado
+- Render inicial en servidor para contenido y SEO.
+- Estado de búsqueda/filtro/página reflejado en query params compartibles.
+- 24 productos por defecto; opciones hasta 48.
+- Búsqueda por SKU, nombre, descripción y categoría en servidor.
+- Filtros por categorías provenientes de la base.
+- Paginación accesible con URL real.
+- Estado vacío y recuperación ante error.
+- Skeleton solo donde evite saltos; no ocultar contenido ya renderizado.
 
-```text
-activeFilter = "Todos"
-search = ""
-currentPage = 1
-itemsPerPage = 4
+Una tarjeta:
+
+- enlaza a `/productos/[slug]`;
+- muestra imagen optimizada, categoría, nombre, precio y disponibilidad pública;
+- tiene foco visible y nombre accesible;
+- permite “Agregar” directo solo si no requiere variante;
+- mantiene el texto “Agregar”, pero lleva a la ficha si debe elegirse talla.
+
+Nunca se descargan 5,000 productos para filtrar en JavaScript.
+
+## Ficha
+
+- título, descripción, canonical, Open Graph y datos estructurados;
+- breadcrumb;
+- galería responsive;
+- categoría y estado público;
+- precios regular, dúo y mayorista;
+- variantes activas;
+- cantidad y CTA;
+- aviso de confirmación humana;
+- relacionados limitados.
+
+Un slug inexistente o inactivo devuelve 404. El CTA permanece deshabilitado
+cuando falta una variante obligatoria.
+
+## Carrito
+
+El carrito vive en `localStorage`, no en MySQL.
+
+Persistencia conceptual:
+
+```ts
+type CartLine = {
+  productId: number;
+  variant?: string;
+  quantity: number;
+};
 ```
 
-Ese estado no se guarda en URL ni localStorage.
+La clave vigente es `localStorage["motomania-cart-v3"]` con
+`{version: 3, lines}`. Al encontrar el formato heredado
+`motomania-cart-v2`, el cliente migra `id/qty/size` a
+`productId/quantity/variant` y descarta líneas inválidas.
 
-### Búsqueda
+- una línea por `productId + variant`;
+- cantidad total por producto determina el nivel;
+- datos corruptos se descartan de forma segura;
+- precios y variantes se vuelven a consultar antes de cotizar;
+- si un producto cambió, se muestra aviso;
+- el subtotal es referencia;
+- finalizar abre WhatsApp, no crea una orden.
 
-Busca en:
-
-- nombre;
-- SKU;
-- categoría;
-- descripción.
-
-La búsqueda se actualiza mientras se escribe. Buscar cambia el filtro a Todos.
-Elegir un filtro limpia ambos campos de búsqueda.
-
-### Filtros
-
-- Todos;
-- Ofertas, donde `promo === true`;
-- Cascos;
-- Guantes;
-- Accesorios.
-
-### Paginación
-
-- cuatro productos por página;
-- flechas anterior/siguiente;
-- primera y última página siempre visibles;
-- radio de dos páginas en escritorio;
-- radio de una página en móvil;
-- elipsis entre grupos;
-- scroll suave a `#productos` al cambiar.
-
-### Tarjetas
-
-La tarjeta completa:
-
-- es enfocada con teclado;
-- abre la ficha con clic, Enter o Espacio;
-- muestra tag, imagen, categoría, nombre, precio y estado;
-- escapa contenido de datos antes de usar `innerHTML`;
-- oculta una imagen que falle.
-
-Producto sin tallas:
-
-- botón Agregar directo;
-- al estar en carrito, stepper `− cantidad +`.
-
-Producto con tallas:
-
-- botón Agregar abre la ficha;
-- nunca se añade con talla vacía desde la tarjeta.
-
-## Carrito del inicio
-
-El carrito es un drawer:
-
-- lateral en escritorio;
-- pantalla completa en móvil;
-- overlay;
-- bloqueo de scroll del body;
-- cierre por botón, overlay o Escape;
-- retorno de foco al botón de carrito en el cierre normal.
-
-Contenido:
-
-- imagen, categoría, nombre y talla;
-- total de línea;
-- nivel y precio unitario;
-- stepper;
-- quitar;
-- dos sugerencias, una visible en móvil;
-- subtotal;
-- CTA de WhatsApp.
-
-El badge:
-
-- suma unidades, no líneas;
-- muestra `99+` visualmente al superar 99;
-- mantiene el total real en el texto accesible;
-- se anima cuando cambia.
-
-`index.html?cart=open#productos` abre el drawer al cargar y después elimina
-`cart=open` del historial.
+El drawer es lateral en escritorio y pantalla completa en móvil. Requiere foco
+contenido, cierre con Escape, retorno de foco, bloqueo de fondo y nombre
+accesible.
 
 ## Formularios
 
-### Compatibilidad
+Compatibilidad:
 
-Solicita:
+- marca, modelo, año y necesidad;
+- no promete compatibilidad;
+- construye un mensaje a WhatsApp.
 
-- marca;
-- modelo;
-- año;
-- necesidad.
+Mayoreo:
 
-Valida presencia en cliente y abre un mensaje prellenado de WhatsApp. No guarda
-la solicitud ni afirma compatibilidad.
+- datos mínimos de contacto y necesidad;
+- 10+ unidades como referencia;
+- no persiste el lead;
+- abrir WhatsApp no significa que el mensaje fue enviado.
 
-### Mayorista
+Validar cliente para experiencia y servidor cuando exista endpoint. Nunca guardar
+datos personales en logs.
 
-Solicita:
+## MotoBot
 
-- nombre;
-- negocio;
-- ciudad;
-- teléfono/WhatsApp;
-- productos de interés;
-- cantidad aproximada;
-- asesor preferido;
-- detalle opcional.
+El widget está disponible sin bloquear navegación. Debe:
 
-Usa validación nativa, muestra un status local y abre WhatsApp. Si el usuario no
-envía el mensaje, el lead no llega a ningún backend.
+- funcionar con teclado;
+- no tapar carrito o CTA;
+- cerrar con Escape;
+- mostrar asesores solo después del handoff;
+- tener estado claro cuando IA no está disponible.
 
-## Ubicación
+El navegador envía consulta limitada; el servidor recupera máximo 10 productos.
 
-- dirección y horario;
-- Google Maps;
-- video de TikTok para llegar;
-- mapa embebido lazy.
+## SEO
 
-En móvil el iframe no recibe gestos para que no bloquee el scroll; la interacción
-principal es el botón de Maps.
+- metadatos globales y por ficha;
+- `sitemap.ts` con productos públicos, generado de forma paginada;
+- `robots.ts`;
+- canonical consistente;
+- JSON-LD de organización y producto;
+- Open Graph con imagen de marca/producto;
+- slugs estables;
+- no indexar endpoints ni rutas internas.
 
-## Ficha de producto
+## Responsive y accesibilidad
 
-Ruta canónica:
+Anchos de validación obligatorios: 360, 768 y 1440 px.
 
-```text
-producto.html?id=<id numérico>
-```
-
-Carga:
-
-- título y meta description;
-- breadcrumb;
-- categoría y disponibilidad;
-- imagen y tag;
-- descripción;
-- precio regular, dúo y mayorista;
-- tallas cuando existen;
-- CTA Agregar;
-- Ver carrito;
-- Consultar por WhatsApp;
-- beneficios;
-- hasta tres relacionados, priorizando categoría.
-
-Para cascos:
-
-- las tallas se generan desde `product.sizes`;
-- el CTA está deshabilitado hasta elegir una;
-- el status explica qué falta.
-
-La ficha no contiene drawer. El carrito enlaza al inicio con `?cart=open`.
-
-Un ID inexistente muestra una vista de “Producto no encontrado”, pero la respuesta
-HTTP sigue siendo 200 porque el archivo es estático.
-
-## Estado compartido
-
-| Estado | Persistencia |
-| --- | --- |
-| carrito | localStorage `motomania-cart-v2` |
-| filtro/búsqueda/página | memoria del inicio |
-| selección de talla/tier | memoria de la ficha |
-| conversación de MotoBot | memoria de la página |
-
-La ficha escucha el evento `storage` para actualizar el badge entre pestañas. El
-inicio todavía no sincroniza el carrito entre pestañas.
-
-## Responsive
-
-Breakpoints de comportamiento:
-
-| Rango aproximado | Comportamiento |
-| --- | --- |
-| escritorio ancho | cuatro columnas y navegación completa |
-| hasta 1300/1050 | navegación compacta o hamburguesa |
-| 701–899 | catálogo de tres columnas |
-| hasta 900 | ficha en una columna |
-| hasta 800 | compatibilidad, mayoreo y ubicación en una columna |
-| hasta 700 | modo móvil principal |
-| hasta 360/370 | ajustes para pantallas muy estrechas |
-| horizontal hasta 900 | ajustes de altura del hero |
-| altura hasta 650 | panel de MotoBot más compacto |
-
-Modo móvil conserva:
+Móvil:
 
 - logo centrado;
-- tarjetas en dos columnas;
-- filtros horizontales;
-- inputs de 16 px;
-- targets táctiles;
+- catálogo de dos columnas cuando no compromete legibilidad;
+- formularios de una columna;
 - carrito full screen;
-- CTA de ficha visible;
+- inputs de 16 px;
 - safe areas;
-- `100dvh`;
-- `prefers-reduced-motion`.
+- targets de al menos 44 px.
 
-## Accesibilidad actual
+General:
 
-Fortalezas:
+- HTML semántico;
+- navegación por teclado;
+- foco visible;
+- labels y errores asociados;
+- contraste WCAG AA;
+- regiones `aria-live` solo para cambios útiles;
+- `prefers-reduced-motion`;
+- imágenes con dimensiones para evitar salto de layout;
+- sin errores de hidratación ni consola.
 
-- labels y nombres accesibles;
-- `aria-live` en contador y status;
-- tarjetas operables con teclado;
-- carrito declarado como diálogo modal;
-- Escape en overlays;
-- `focus-visible`;
-- reduced motion.
+## Rendimiento
 
-Pendientes:
-
-- focus trap o `inert` en carrito, bot y menú;
-- sincronizar estado semántico completo del menú;
-- 404 HTTP real;
-- retirar handlers inline de error para permitir CSP estricta.
-
-## Deuda CSS
-
-`styles.css` tiene muchas capas históricas. Hay:
-
-- selectores repetidos;
-- overrides posteriores;
-- algunos `!important`;
-- estilos antiguos del widget;
-- CSS sin UI activa para categorías, promoción, historia y modal.
-
-Regla: no reactivar o editar esos bloques por su nombre sin comprobar si el HTML
-actual los usa. Una limpieza debe hacerse por componentes y validarse en varios
-anchos.
-
+- Server Components por defecto; Client Components solo donde hay interacción.
+- Imágenes responsive y lazy fuera del primer viewport.
+- No importar Prisma, OpenAI ni sincronizador al bundle cliente.
+- Evitar dependencias de UI completas por un solo componente.
+- Cachear datos públicos y revalidar después de sync.
+- Lighthouse móvil objetivo: rendimiento ≥90; accesibilidad, buenas prácticas y
+  SEO ≥95.

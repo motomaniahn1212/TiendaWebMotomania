@@ -1,59 +1,46 @@
-# Continuar Motomanía en un chat nuevo
+# Continuar Motomanía en otro chat
 
-## Para Codex en esta carpeta
-
-`AGENTS.md` es la memoria raíz y debe aplicarse automáticamente a todo el
-workspace. La lectura y actualización documental son obligatorias. Comenzar el
-nuevo chat con:
-
-> Lee completos `AGENTS.md`, `docs/README.md`, `docs/STATUS.md` y
-> `docs/DECISIONS.md` antes de modificar nada. Después revisa los documentos
-> relacionados con mi solicitud. Al terminar, actualiza la memoria obligatoria;
-> si falta un documento temático, créalo y enlázalo en los índices.
-
-Después se agrega la solicitud concreta. Ejemplo:
-
-> Lee la memoria obligatoria definida en `AGENTS.md`. Quiero mejorar el buscador
-> del catálogo sin cambiar el diseño de las tarjetas ni la lógica de precios.
-> Actualiza la documentación y el changelog como parte de la entrega.
-
-## Plantilla de solicitud
+## Texto recomendado
 
 ```text
-Cumple la puerta documental de AGENTS.md antes de trabajar.
+Cumple AGENTS.md antes de editar: lee AGENTS.md, docs/README.md,
+docs/STATUS.md y docs/DECISIONS.md completos, más los documentos del tema.
 
 Objetivo:
-[qué quiero cambiar]
+[cambio concreto]
 
 Debe conservar:
-[comportamientos visuales o funcionales importantes]
+[reglas de negocio/diseño]
 
-Resultado esperado:
-[cómo sabré que quedó bien]
+Criterios de aceptación:
+[cómo comprobarlo]
 
-Actualiza la documentación como parte obligatoria de la entrega. Si no existe un
-documento para el tema, créalo y enlázalo.
+No declares terminado sin ejecutar y reportar las validaciones de
+docs/VALIDATION.md. Actualiza documentación y changelog en la misma tarea.
 ```
 
-## Si se usa otra IA o editor
+## Contexto esencial
 
-Pedir explícitamente que lea:
+- arquitectura objetivo: Next.js 16 dinámico;
+- réplica pública: Prisma 7/MySQL;
+- origen: SQL Server privado;
+- sync: lotes firmados, incremental cada 15 minutos y full nocturna;
+- capacidad: ~5,000 productos, miles de visitas mensuales;
+- carrito local y WhatsApp;
+- sin login, pagos u órdenes;
+- MotoBot: máximo 10 productos recuperados.
 
-1. `AGENTS.md`;
-2. `docs/README.md`;
-3. `docs/STATUS.md`;
-4. `docs/DECISIONS.md`;
-5. el documento temático indicado en el índice.
+No pegar `.env`, credenciales, host/usuario de bases, costos, proveedores,
+clientes ni contenido privado de SQL Server.
 
-No pegar en el chat `.env`, contraseñas, credenciales SQL, costos, proveedores ni
-el contenido de la base original.
+## Lo que debe entregar la IA
 
-## Al terminar cada chat
+- resultado concreto;
+- archivos afectados;
+- comandos de validación y resultado;
+- E2E/visual/carga según el cambio;
+- seguridad y secretos revisados;
+- documentación actualizada;
+- pendientes o pruebas no realizadas sin ocultarlos.
 
-- actualizar `docs/STATUS.md` si cambió lo que funciona o lo que falta;
-- registrar decisiones nuevas en `docs/DECISIONS.md`;
-- registrar una entrega material en `docs/CHANGELOG.md`;
-- actualizar el documento técnico afectado;
-- crear un documento nuevo y enlazarlo si no existía una fuente de verdad;
-- validar enlaces Markdown;
-- dejar comandos o pasos de verificación reproducibles, nunca secretos.
+Un mensaje que solo dice “listo” no cumple la definición de terminado.

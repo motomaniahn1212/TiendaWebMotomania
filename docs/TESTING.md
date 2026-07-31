@@ -1,189 +1,126 @@
-# Pruebas y validación
+# Escenarios de prueba
 
-## Revisión rápida de sintaxis
+La puerta y los umbrales obligatorios están en
+[VALIDATION.md](VALIDATION.md). Este documento sirve como lista detallada.
 
-```powershell
-$files = @(
-  'server.js',
-  'catalog.js',
-  'script.js',
-  'producto.js',
-  'bot.js',
-  'scripts/build-dev-catalog.js'
-)
-$files | ForEach-Object { node --check $_ }
-```
+## Catálogo y ficha
 
-## Salud
+- 5,000 productos generados/saneados;
+- página 1, intermedia y final;
+- tamaño 24 y 48; rechazo de mayor;
+- búsqueda por SKU, nombre, descripción y categoría;
+- caracteres especiales, espacios y query vacía;
+- filtro combinado y URL compartible;
+- producto activo, inactivo e inexistente;
+- canonical, Open Graph, JSON-LD y sitemap;
+- imagen principal, responsive y fallback;
+- producto con y sin variante.
 
-```powershell
-$health = Invoke-RestMethod http://localhost:8765/api/health
-$health | ConvertTo-Json
-```
+## Precios y carrito
 
-Comprobar:
-
-- `ok` verdadero;
-- fuente esperada;
-- cantidad esperada;
-- estado de IA coherente, sin revelar la clave.
-
-## Contrato público
-
-```powershell
-$catalog = Invoke-RestMethod http://localhost:8765/api/products
-$allowed = @(
-  'id','sku','name','category','sizes','price','duo','wholesale',
-  'old','promo','tag','description','image','stockStatus'
-)
-$unexpected = foreach ($product in $catalog.products) {
-  $product.PSObject.Properties.Name |
-    Where-Object { $_ -notin $allowed }
-}
-$unexpected | Sort-Object -Unique
-```
-
-La salida de `$unexpected` debe estar vacía.
-
-Comprobar también:
-
-```powershell
-$catalog.products.Count
-$catalog.products | Group-Object category | Select-Object Name,Count
-$catalog.products | Where-Object {
-  $_.category -eq 'Cascos' -and -not $_.sizes
-}
-$catalog.products | Where-Object {
-  -not (Test-Path -LiteralPath $_.image)
-}
-```
-
-Las dos últimas consultas deben estar vacías para el catálogo actual.
-
-## Seguridad de rutas
-
-Antes de publicar o después de tocar `server.js`, comprobar que no se puedan
-descargar:
-
-- `.env`;
-- SQLite y snapshot;
-- `scripts/`;
-- `server.js` con diferentes mayúsculas;
-- `package.json` con diferentes mayúsculas;
-- `AGENTS.md`;
-- `docs/*.md`.
-
-En el servidor local actual, Markdown todavía es accesible; está documentado como
-pendiente y no contiene secretos.
-
-## Matriz visual mínima
-
-| Vista | Ancho sugerido |
-| --- | --- |
-| móvil pequeño | 360 px |
-| móvil común | 390 o 430 px |
-| tablet | 768 px |
-| laptop | 1024 o 1280 px |
-| escritorio | 1440 px o más |
-
-En cada cambio de UI revisar:
-
-- sin scroll horizontal;
-- textos sin superposición;
-- logo centrado;
-- botón de carrito y badge;
-- targets táctiles;
-- teclado/foco;
-- paneles no cortados;
-- contraste;
-- orientación horizontal si afecta hero/header.
-
-## Inicio
-
-- visita sin hash comienza arriba;
-- `#productos`, `#mayoreo` y `#ubicacion` navegan;
-- menú abre y cierra por botón, fuera, enlace y Escape;
-- búsqueda escritorio y móvil;
-- cada filtro;
-- paginación inicial, intermedia y final;
-- estado sin resultados;
-- tarjeta por clic, Enter y Espacio;
-- imagen fallida.
-
-## Producto
-
-Probar:
-
-- ID válido sin talla;
-- casco con M, L o XL;
-- ID inválido;
-- título largo;
-- cada tier;
-- CTA deshabilitado antes de talla;
-- agregar talla;
-- producto relacionado;
-- volver, logo, carrito y WhatsApp.
-
-## Carrito
-
-Casos:
-
-1. vacío;
-2. una unidad regular;
-3. dos unidades dúo;
+1. una unidad regular;
+2. dos unidades dúo;
+3. nueve unidades dúo;
 4. diez unidades mayorista;
-5. mismo casco con dos tallas;
-6. bajar a cero;
-7. quitar;
-8. sugerencia normal;
-9. sugerencia con talla;
-10. subtotal y mensaje WhatsApp;
-11. badge mayor de 99;
-12. abrir desde `?cart=open`.
+5. mismo producto con dos tallas;
+6. dos productos con tiers independientes;
+7. variante retirada;
+8. producto retirado;
+9. precio cambiado después de guardar;
+10. localStorage corrupto;
+11. cantidad cero/negativa/excesiva;
+12. subtotal y texto de WhatsApp.
 
-Verificar que el tier usa cantidad total del mismo producto.
+Comprobar que la cantidad total del producto define el tier y que el servidor
+recalcula.
 
 ## Formularios
 
 Compatibilidad:
 
 - campos vacíos;
-- año límite;
-- caracteres especiales;
-- mensaje correcto.
+- año razonable;
+- caracteres hondureños;
+- resumen correcto;
+- no prometer compatibilidad.
 
-Mayorista:
+Mayoreo:
 
 - required;
-- teléfono;
-- cada rango;
-- asesor seleccionado;
-- detalle con salto de línea;
-- status local y URL generada.
+- dato de contacto;
+- menos/más de 10;
+- detalle largo;
+- canal correcto;
+- no afirmar que abrir WhatsApp envió el mensaje.
 
-No enviar mensajes reales durante una prueba si no está autorizado.
+No enviar mensajes reales sin autorización.
 
 ## MotoBot
 
-- abrir/cerrar;
-- tocar fuera y Escape;
-- cerrar al abrir carrito;
-- IA desactivada;
 - pregunta informativa;
+- SKU exacto y texto general;
+- cero y diez resultados;
+- impedir más de 10;
+- tiers;
+- talla;
+- prompt injection en usuario y descripción;
 - cada handoff;
-- grupo retail vs mayoreo;
-- sugerencias rápidas;
-- carrito/talla en contexto;
-- rate limit;
-- error y timeout;
-- sin teléfonos antes de handoff en la interfaz.
+- IA no configurada;
+- timeout, salida inválida y rate limit;
+- sin datos internos en request/log/error.
 
-## Regresión de documentación
+## API y seguridad
 
-Después de cambiar Markdown:
+- query params inválidos;
+- método no permitido;
+- JSON inválido;
+- body grande;
+- cuerpos de sync de 7 MiB y rechazo al superar 8 MiB reales de stream;
+- dos cargas de sync simultáneas, tercera con `429` y carga de más de 30 segundos
+  con `408`;
+- error de base saneado;
+- rutas internas bloqueadas;
+- CSP y headers;
+- HMAC válida/alterada/vencida;
+- `x-sync-content-sha256` inválido y body distinto del digest firmado;
+- replay de nonce;
+- `requestId` determinista, reanudación y lote repetido;
+- sesión/lote inexistente y estados `PUBLISHING`/terminales;
+- full, incremental, cursor después del éxito y solapamiento de cinco minutos;
+- guardia de mínimo/caída, override full con motivo y rechazo en incremental;
+- identidad histórica ID/SKU/slug;
+- una sola publicación concurrente, commit y rollback;
+- fuente de imagen >25 MiB o >40 MP, deduplicación y verificación HTTPS
+  fail-closed;
+- `TRUSTED_PROXY_HOPS`, cadena `X-Forwarded-For` válida/falsa/incompleta;
+- cuotas por cliente y circuitos globales de chat, búsqueda y carrito;
+- body de chat/carrito mayor de 15 segundos;
+- gates de operación 24/64, respuesta `503` y liberación aun ante error.
 
-- todos los enlaces relativos existen;
-- no hay rutas absolutas privadas;
-- no hay contraseñas, claves o credenciales;
-- `AGENTS.md`, `STATUS.md` y el documento temático coinciden.
+## Visual
 
+Revisar 360, 768 y 1440 px:
+
+- header, logo y navegación;
+- hero y primer viewport;
+- catálogo y paginación;
+- ficha con nombre largo;
+- carrito vacío y lleno;
+- formularios;
+- mayoreo, ubicación y footer;
+- MotoBot;
+- scroll, foco, contraste y reduced motion.
+
+## Despliegue
+
+- build limpio;
+- migraciones sobre base vacía y existente;
+- health;
+- HTTPS;
+- una página cacheada;
+- búsqueda;
+- 404;
+- API interna sin firma;
+- sync completa controlada;
+- cadena de proxy medida y circuitos de abuso;
+- rollback de aplicación y catálogo.

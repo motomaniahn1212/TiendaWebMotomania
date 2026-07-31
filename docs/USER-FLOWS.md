@@ -1,126 +1,91 @@
 # Flujos de usuario
 
-## 1. Descubrir un producto
+## Descubrir un producto
 
 ```mermaid
 flowchart LR
-    I["Inicio"] --> C["Catálogo"]
-    C --> F["Filtro o búsqueda"]
-    F --> P["Página del producto"]
-    P --> T{"¿Requiere talla?"}
-    T -->|Sí| S["Elegir talla"]
-    T -->|No| Q["Elegir nivel/cantidad"]
-    S --> Q
+    I["Inicio"] --> C["Catálogo /productos"]
+    C --> F["Buscar, filtrar o paginar"]
+    F --> P["Ficha /productos/[slug]"]
+    P --> V{"¿Requiere variante?"}
+    V -->|Sí| T["Elegir talla/opción"]
+    V -->|No| Q["Elegir cantidad"]
+    T --> Q
     Q --> A["Agregar al carrito"]
 ```
 
-Reglas:
+La búsqueda y paginación viven en la URL. La ficha es una página, no un modal.
 
-- la tarjeta abre página, no modal;
-- los cascos no se agregan sin talla;
-- búsqueda y filtros no inventan disponibilidad.
+## Agregar y calcular precio
 
-## 2. Agregar rápido desde catálogo
+1. Elegir producto y variante si aplica.
+2. Agregar una cantidad válida.
+3. Agrupar todas las tallas del mismo producto.
+4. Aplicar regular para 1, dúo para 2–9 o mayorista para 10+.
+5. Mostrar subtotal como referencia.
 
-Producto sin talla:
+La web recalcula con datos vigentes; no confía en un precio guardado por el
+cliente.
 
-1. tocar Agregar;
-2. aparece stepper;
-3. aumentar o disminuir;
-4. precio cambia al cruzar 2 o 10 unidades.
-
-Producto con talla:
-
-1. tocar Agregar;
-2. abrir ficha;
-3. elegir talla;
-4. elegir regular, dúo o mayorista;
-5. agregar.
-
-## 3. Comprar/cotizar desde carrito
+## Cotizar por WhatsApp
 
 ```mermaid
 flowchart LR
-    A["Productos agregados"] --> D["Abrir carrito"]
-    D --> E["Editar cantidad o quitar"]
-    E --> R["Revisar tier y subtotal"]
-    R --> W["Finalizar por WhatsApp"]
-    W --> H["Asesor confirma existencia y precio final"]
+    A["Carrito local"] --> R["Revalidar productos, variantes y precios"]
+    R --> E{"¿Hay cambios?"}
+    E -->|Sí| C["Informar y pedir revisión"]
+    E -->|No| M["Construir mensaje"]
+    C --> M
+    M --> W["Abrir WhatsApp"]
+    W --> H["Persona confirma y cierra"]
 ```
 
-El mensaje incluye producto, talla, cantidad, nivel, precio unitario y subtotal.
-No se solicitan nombre ni teléfono dentro del drawer.
+No se solicita login, no se procesa pago y no se guarda una orden.
 
-## 4. Consultar compatibilidad
+## Compatibilidad
 
-1. llegar a “¿Qué moto tenés?”;
-2. ingresar marca, modelo, año y necesidad;
-3. corregir campos faltantes;
-4. abrir WhatsApp con el resumen;
-5. un asesor confirma compatibilidad o instalación.
+1. Ingresar marca, modelo, año y necesidad.
+2. Validar campos.
+3. Preparar resumen.
+4. Abrir WhatsApp.
+5. Una persona confirma compatibilidad e instalación.
 
-La web nunca debe declarar una pieza compatible por sí sola.
+## Mayoreo
 
-## 5. Solicitud mayorista
+1. Leer condiciones generales de 10+ unidades.
+2. Completar datos mínimos y necesidad.
+3. Preparar mensaje.
+4. Abrir el canal mayorista.
+5. Una persona confirma precio y disponibilidad.
 
-1. entrar desde Mayoreo/Solicitud mayorista;
-2. leer mínimo de 10+ unidades;
-3. completar datos del cliente y negocio;
-4. indicar interés y cantidad;
-5. elegir asesor;
-6. abrir WhatsApp;
-7. enviar el mensaje para que exista el lead.
+El lead no existe hasta que el usuario envía el mensaje en WhatsApp.
 
-El formulario no persiste datos. “Abrimos WhatsApp” no significa que el mensaje se
-haya enviado.
-
-## 6. Usar MotoBot
+## MotoBot
 
 ```mermaid
 flowchart TD
-    Q["Pregunta"] --> B["MotoBot responde"]
-    B --> N{"¿Hace falta una persona?"}
-    N -->|No| Q
-    N -->|Sí, tienda| R["Mostrar grupo retail"]
-    N -->|Sí, mayoreo| M["Mostrar grupo mayorista"]
-    R --> W["WhatsApp con contexto"]
-    M --> W
+    Q["Pregunta"] --> R["Buscar hasta 10 productos"]
+    R --> B["MotoBot responde"]
+    B --> H{"¿Requiere persona?"}
+    H -->|No| Q
+    H -->|Tienda| T["Mostrar atención retail"]
+    H -->|Mayoreo| M["Mostrar canal mayorista"]
 ```
 
-Handoff cuando:
+Handoff para stock, compra, compatibilidad, mayoreo, soporte o petición explícita
+de persona. Los asesores permanecen ocultos antes del handoff.
 
-- confirma stock, talla o color;
-- finaliza compra;
-- necesita compatibilidad o instalación;
-- solicita mayoreo;
-- tiene soporte/reclamo;
-- pide hablar con una persona.
+## Errores y recuperación
 
-Antes de eso, los asesores permanecen ocultos.
-
-## 7. Encontrar la tienda
-
-1. abrir Ubicación;
-2. leer dirección y horario;
-3. usar Google Maps o video;
-4. en móvil, no intentar mover el mapa embebido.
-
-## 8. Volver desde una ficha
-
-- Volver a productos -> `index.html#productos`.
-- Logo -> inicio.
-- Carrito -> `index.html?cart=open#productos`.
-- Relacionado -> otra URL de producto.
-
-## 9. Casos de error
-
-| Caso | Respuesta actual |
-| --- | --- |
-| búsqueda sin resultado | mensaje vacío del catálogo |
-| producto no existente | UI de producto no encontrado |
-| imagen faltante | se oculta y queda placeholder |
-| IA no configurada | mensaje dentro de MotoBot |
-| IA tarda/falla | error recuperable y reintento manual |
-| formulario incompleto | validación nativa o mensaje local |
-| carrito inválido almacenado | se sanea al leer |
-
+| Caso                          | Comportamiento                                      |
+| ----------------------------- | --------------------------------------------------- |
+| búsqueda vacía                | explicación y acción para limpiar filtros           |
+| producto inexistente          | 404 real y regreso al catálogo                      |
+| imagen faltante               | placeholder accesible sin romper layout             |
+| producto del carrito retirado | aviso y exclusión de la cotización                  |
+| variante retirada             | pedir selección nueva                               |
+| base temporalmente caída      | error recuperable; contenido cacheado cuando exista |
+| sync fallida                  | conservar catálogo anterior                         |
+| IA no configurada/falla       | catálogo operativo y handoff claro                  |
+| rate limit                    | mensaje de espera sin revelar detalles              |
+| WhatsApp no abre              | mostrar instrucción alternativa pública             |

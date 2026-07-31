@@ -1,181 +1,139 @@
-# Catálogo y datos
+# Contrato público del catálogo
 
-## Estado de la copia de desarrollo
+## Alcance
 
-Durante la auditoría de 2026-07-30:
+La web trabaja con una proyección pública de aproximadamente 5,000 productos. El
+contrato no representa toda la base comercial y nunca incluye datos internos.
 
-- 100 productos;
-- 100 imágenes;
-- 81 Accesorios;
-- 17 Cascos;
-- 2 Guantes;
-- todos los cascos tienen al menos una talla;
-- fuente reportada por el servidor: `sqlite-dev`.
-
-Es una fotografía de desarrollo, no inventario en tiempo real.
-
-## Contrato público de producto
-
-Este es el único contrato permitido entre datos y navegador:
-
-| Campo | Tipo | Uso |
-| --- | --- | --- |
-| `id` | número entero | clave estable, URL y carrito |
-| `sku` | texto | búsqueda y referencia pública |
-| `name` | texto | nombre comercial |
-| `category` | texto | `Cascos`, `Guantes` o `Accesorios` |
-| `sizes` | arreglo de texto opcional | tallas disponibles; su presencia obliga selección |
-| `price` | número | precio regular unitario |
-| `duo` | número | precio unitario desde 2 |
-| `wholesale` | número | precio unitario desde 10 |
-| `old` | número o `null` | precio anterior cuando hay oferta |
-| `promo` | booleano | inclusión en filtro Ofertas |
-| `tag` | texto | etiqueta como `OFERTA` |
-| `description` | texto | detalle público y contexto para MotoBot |
-| `image` | texto | ruta o URL pública |
-| `stockStatus` | texto | mensaje de cotización, no stock exacto |
-
-No añadir campos de costo, margen, proveedor, ubicación interna o credenciales.
-
-## Reglas de precio
+Fuente de producción:
 
 ```text
-cantidad total del mismo producto = suma de todas sus tallas
-
-1 unidad      -> price
-2 a 9        -> duo
-10 o más     -> wholesale
+SQL Server privado → sincronizador saneado → MySQL público → Next.js
 ```
 
-Ejemplo: 1 casco talla M + 1 casco talla L usa precio dúo para ambas líneas.
+La SQLite de 100 productos es solo una muestra heredada de desarrollo.
 
-El importador actual interpreta:
+## Producto público
 
-- precio de venta/oferta activo como `price`;
-- una tarifa RMS pública como `duo`;
-- otra tarifa RMS pública como `wholesale`;
-- regular anterior como `old` cuando existe una oferta válida.
+| Campo                 | Tipo conceptual | Regla                                           |
+| --------------------- | --------------- | ----------------------------------------------- |
+| `id`                  | entero          | estable, no se recicla                          |
+| `sku`                 | texto           | público, único y buscable                       |
+| `slug`                | texto           | URL canónica única                              |
+| `name`                | texto           | nombre comercial saneado                        |
+| `description`         | texto           | contenido público, nunca instrucciones internas |
+| `category`            | objeto resumido | slug y nombre públicos                          |
+| `status`              | enum            | `ACTIVE` o `INACTIVE`                           |
+| `availability`        | enum            | estado para cotizar, no inventario exacto       |
+| `variants`            | arreglo         | opciones activas como talla                     |
+| `prices`              | arreglo         | regular, dúo y mayorista en centavos            |
+| `images`              | arreglo         | URL, dimensiones, alt y orden                   |
+| `featured`            | booleano        | selección editorial                             |
+| `compareAtPriceCents` | entero o `null` | precio anterior opcional                        |
+| `badge`               | texto o `null`  | etiqueta comercial autorizada                   |
+| `sourceUpdatedAt`     | fecha           | cambio público en el origen                     |
 
-Esos mapeos son supuestos de negocio que se deben confirmar antes de producción.
+Las respuestas de listado pueden omitir descripción completa, variantes
+secundarias e imágenes adicionales. La ficha obtiene el detalle necesario.
 
-## Tallas
+## Dinero y niveles
 
-- El frontend considera que un producto requiere talla cuando `sizes` es un
-  arreglo.
-- La ficha genera opciones desde el arreglo, no desde HTML fijo.
-- El importador detecta `S`, `M`, `L`, `XL` y `XXL` en el texto del casco.
-- Si un casco no contiene una talla detectable, usa `M`, `L`, `XL`.
-- Productos sin talla deben omitir `sizes`; no usar un arreglo vacío en datos
-  entregados al navegador.
+Todos los importes se persisten como enteros en centavos de lempira:
 
-## Categorías
-
-La importación actual usa una heurística de nombre:
-
-- empieza por `CASCO` -> Cascos;
-- empieza por `GUANTE` -> Guantes;
-- cualquier otro nombre -> Accesorios.
-
-Esto puede clasificar mal productos con otra forma de nombrarse. Una futura
-integración debe usar una categoría explícita o una tabla de mapeo validada.
-
-## Esquema SQLite
-
-Tabla `products`:
-
-```sql
-CREATE TABLE products (
-  id INTEGER PRIMARY KEY,
-  sku TEXT NOT NULL,
-  name TEXT NOT NULL,
-  category TEXT NOT NULL,
-  sizes_json TEXT NOT NULL DEFAULT '[]',
-  price REAL NOT NULL,
-  duo REAL NOT NULL,
-  wholesale REAL NOT NULL,
-  old_price REAL,
-  promo INTEGER NOT NULL DEFAULT 0 CHECK (promo IN (0, 1)),
-  tag TEXT NOT NULL DEFAULT '',
-  description TEXT NOT NULL DEFAULT '',
-  image TEXT NOT NULL,
-  stock_status TEXT NOT NULL DEFAULT 'Disponible para cotizar'
-);
+```text
+cantidad total del mismo productId
+1 unidad   → precio regular
+2 a 9      → precio dúo
+10 o más   → precio mayorista
 ```
 
-Índices:
+Variantes distintas del mismo producto comparten nivel. El carrito no aporta el
+precio definitivo: el servidor vuelve a consultar y calcular antes de construir
+la cotización.
 
-- `products_category_index`;
-- `products_name_index`.
+## Variantes
 
-Tabla `metadata`:
+- Un producto con variantes requiere seleccionar una activa.
+- Cada `productId + variant` (código de variante) crea una línea distinta.
+- La etiqueta visible no reemplaza al código estable.
+- Una variante retirada invalida esa línea y pide al cliente elegir otra.
+- Un producto sin variantes no debe inventar una opción “única”.
 
-- `product_count`;
-- `created_at`.
+## Disponibilidad
 
-## Pipeline de importación
+La base pública usa estados generales como “disponible para cotizar” o “consultar”.
+No publica unidades exactas, ubicaciones internas ni promesas de existencia. La
+confirmación humana sigue siendo obligatoria.
 
-1. `scripts/import-rms-dev.ps1` hace un `SELECT` explícito.
-2. Solo considera artículos activos, vendibles, con precio, cantidad e imagen.
-3. Normaliza y limita textos.
-4. Toma la primera imagen válida y la guarda en `assets/catalog/`.
-5. Construye un objeto con la allowlist pública.
-6. Guarda `.data/rms-public-products.json`.
-7. Ejecuta `scripts/build-dev-catalog.js`.
-8. El builder rechaza claves desconocidas o nombres sensibles.
-9. Crea una SQLite temporal dentro de una transacción.
-10. Sustituye la SQLite final solo al terminar.
+## Listado y búsqueda
 
-## Datos que no se extraen
+Entrada:
 
-La consulta no debe incorporar:
+- texto de búsqueda limitado;
+- categoría por slug;
+- página positiva;
+- tamaño 24 por defecto, máximo 48;
+- orden dentro de una lista permitida.
 
-- costo;
-- último costo;
-- costo de reposición;
-- proveedor, supplier o vendor;
-- margen;
-- credenciales;
-- notas internas.
+Salida:
 
-La lista de campos de venta permitidos está en el código del importador y la
-allowlist definitiva está en `build-dev-catalog.js`.
+- elementos públicos;
+- página y tamaño;
+- total o indicador de siguiente página;
+- filtros aplicados.
+
+Buscar contempla SKU, nombre, descripción y categoría con índices. El cliente no
+descarga el catálogo completo para filtrar.
 
 ## Imágenes
 
-- Ruta actual: `assets/catalog/<id>.<ext>`.
-- Formatos actuales: JPG y PNG.
-- El importador reconoce además WebP, GIF y BMP.
-- Archivos con firma desconocida se omiten.
-- Una imagen faltante se oculta en la interfaz y aparece el fondo de la tarjeta.
+- Los bytes viven en almacenamiento/CDN.
+- MySQL conserva URL, hash, tamaño, dimensiones, alt y orden.
+- Se generan WebP/AVIF responsive.
+- El nombre derivado del hash permite caché inmutable.
+- Una fuente no puede superar 25 MiB ni 40 megapíxeles.
+- Operaciones concurrentes del mismo hash se deduplican y el archivo existente
+  se valida antes de reutilizarlo.
+- La publicación del catálogo falla si cada variante no está disponible por
+  HTTPS bajo la base configurada y con tipo `image/*`.
+- La UI debe tener proporción reservada, `loading` apropiado y fallback.
+- No se reutiliza una URL mutable para contenido visual diferente.
 
-Pendiente: limpiar huérfanas y generar versiones optimizadas.
+## Allowlist y prohibiciones
 
-## Integridad requerida
+Público:
 
-Antes de aceptar una importación:
+- identidad comercial, descripción, categoría;
+- precios de venta autorizados;
+- variantes;
+- imagen;
+- estado público;
+- metadatos editoriales.
 
-- cantidad esperada igual a la entregada;
-- IDs enteros, únicos y estables;
-- nombres no vacíos;
-- precios numéricos y no negativos;
-- `wholesale <= duo <= price`, salvo una excepción de negocio documentada;
+Prohibido:
+
+- costo, último costo o reposición;
+- proveedor, margen o rentabilidad;
+- stock exacto o ubicación interna;
+- clientes, ventas, notas internas;
+- host, usuario, contraseña o cualquier credencial.
+
+Una clave desconocida en la importación se rechaza; no se ignora silenciosamente.
+
+## Integridad
+
+- IDs, SKU y slugs únicos;
+- un ID no puede cambiar de SKU/slug y un SKU/slug histórico no puede pasar a
+  otro ID; `ProductIdentity` conserva esa memoria aunque se retire el producto;
+- textos no vacíos y con longitudes máximas;
+- precios no negativos y relaciones de tier válidas;
 - categorías conocidas;
-- tallas solo donde corresponda;
-- rutas de imagen existentes;
-- ninguna clave fuera de la allowlist;
-- ninguna palabra sensible en nombres de campos.
+- variantes únicas;
+- referencias de imagen válidas;
+- ningún campo sensible;
+- conteo y checksum correctos antes de publicar.
+- una full respeta el mínimo y la caída porcentual configurados; una excepción
+  exige motivo explícito, firma y registro auditable.
 
-## Regeneración
-
-El snapshot y la SQLite están ignorados por Git. Para construir desde un snapshot
-ya saneado:
-
-```powershell
-node scripts/build-dev-catalog.js .data/rms-public-products.json
-```
-
-Después se reinicia `server.js`.
-
-La importación completa se explica en [DEVELOPMENT.md](DEVELOPMENT.md) y sus
-riesgos en [SECURITY.md](SECURITY.md).
-
+El esquema relacional está en [DATABASE.md](DATABASE.md) y el proceso completo en
+[CATALOG-SYNC.md](CATALOG-SYNC.md).

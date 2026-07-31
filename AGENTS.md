@@ -1,252 +1,289 @@
-# Motomanía Honduras — diccionario operativo para agentes
+# Motomanía Honduras — reglas obligatorias para personas e IA
 
-Este archivo es la memoria principal del proyecto. Cualquier IA o persona que abra
-esta carpeta debe leerlo antes de modificar la web.
+Este archivo es la memoria operativa principal del proyecto. Aplica a todo el
+workspace. Motomanía fue migrada localmente de un prototipo HTML/SQLite a una
+aplicación Next.js preparada para usar una réplica pública MySQL.
 
-## 0. Puerta documental obligatoria
+## 0. Definición de terminado
 
-Esta regla es **obligatoria**, no opcional:
+Una IA **no puede declarar una tarea terminada** solo porque escribió código.
+Antes de entregar debe:
 
-### Antes de trabajar
+1. leer la documentación obligatoria;
+2. ejecutar las validaciones proporcionales al cambio;
+3. revisar los flujos afectados;
+4. actualizar la memoria documental;
+5. comprobar que no expuso secretos ni datos internos;
+6. informar los comandos ejecutados, su resultado y cualquier prueba no realizada.
 
-1. Leer `AGENTS.md`, `docs/README.md`, `docs/STATUS.md` y
-   `docs/DECISIONS.md` completos.
-2. Leer todos los documentos temáticos relacionados con la solicitud.
-3. Si la solicitud cruza varias áreas o no está clara, leer toda la carpeta
-   `docs/` antes de editar.
-4. Comprobar el código real cuando la documentación y la implementación no
-   coincidan.
+Si una validación no puede ejecutarse, la entrega debe decir **“no validado”**,
+explicar el motivo y mantenerlo como pendiente. Nunca se debe afirmar que “todo
+funciona” sin evidencia.
 
-### Durante y después de trabajar
+La puerta completa está en [docs/VALIDATION.md](docs/VALIDATION.md) y la política
+documental en
+[docs/DOCUMENTATION-POLICY.md](docs/DOCUMENTATION-POLICY.md).
 
-1. Todo cambio de código, diseño, contenido, datos, API, seguridad o arquitectura
-   debe actualizar la documentación afectada en la misma tarea.
-2. Toda entrega material debe añadir una entrada a `docs/CHANGELOG.md`.
-3. Todo cambio de estado o pendiente debe actualizar `docs/STATUS.md`.
-4. Toda nueva regla de arquitectura debe actualizar `docs/DECISIONS.md`.
-5. Si el tema no tiene un documento adecuado, la IA debe crear un `.md` nuevo,
-   enlazarlo en `docs/README.md` y añadirlo a la tabla de lectura de este
-   `AGENTS.md`.
-6. Una tarea que modifica el proyecto **no está terminada** hasta que la memoria
-   esté actualizada y sus enlaces hayan sido validados.
+## 1. Lectura obligatoria antes de editar
 
-Una consulta de solo lectura puede terminar sin cambiar Markdown si no cambió el
-proyecto ni se descubrió información nueva. No se deben inventar cambios
-documentales solo para cumplir una formalidad.
+Leer completos, en este orden:
 
-Política completa: [docs/DOCUMENTATION-POLICY.md](docs/DOCUMENTATION-POLICY.md).
+1. `AGENTS.md`;
+2. [docs/README.md](docs/README.md);
+3. [docs/STATUS.md](docs/STATUS.md);
+4. [docs/DECISIONS.md](docs/DECISIONS.md);
+5. los documentos temáticos de la tabla siguiente.
 
-## 1. Objetivo del proyecto
+Si la solicitud cruza varias áreas, cambia arquitectura o no está clara, leer
+toda la carpeta `docs/` antes de editar. Cuando la documentación y el código no
+coincidan, comprobar ambos y reportar la diferencia; no inventar cuál está bien.
 
-Motomanía es un catálogo web de accesorios, cascos, guantes y repuestos para
-motociclistas en Honduras. La web ayuda a:
+| Tema                                  | Lectura adicional                                                                                                                                              |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| arquitectura o estructura             | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ARCHITECTURE-AUDIT.md](docs/ARCHITECTURE-AUDIT.md), [docs/PROJECT-STRUCTURE.md](docs/PROJECT-STRUCTURE.md) |
+| interfaz, ficha, carrito o responsive | [docs/FRONTEND.md](docs/FRONTEND.md), [docs/USER-FLOWS.md](docs/USER-FLOWS.md), [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)                                 |
+| productos, precios o MySQL            | [docs/DATABASE.md](docs/DATABASE.md), [docs/DATA-CATALOG.md](docs/DATA-CATALOG.md)                                                                             |
+| SQL Server o sincronización           | [docs/CATALOG-SYNC.md](docs/CATALOG-SYNC.md), [docs/SECURITY.md](docs/SECURITY.md)                                                                             |
+| servidor o API                        | [docs/SERVER-API.md](docs/SERVER-API.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                                                                         |
+| MotoBot u OpenAI                      | [docs/AI-BOT.md](docs/AI-BOT.md), [docs/SECURITY.md](docs/SECURITY.md)                                                                                         |
+| despliegue                            | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/SECURITY.md](docs/SECURITY.md)                                                                                 |
+| desarrollo o pruebas                  | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/VALIDATION.md](docs/VALIDATION.md)                                                                           |
+| contenido o contactos                 | [docs/CONTENT-GUIDE.md](docs/CONTENT-GUIDE.md)                                                                                                                 |
+| decisiones o estado                   | [docs/DECISIONS.md](docs/DECISIONS.md), [docs/STATUS.md](docs/STATUS.md), [docs/CHANGELOG.md](docs/CHANGELOG.md)                                               |
 
-- descubrir y buscar productos;
-- comparar precio regular, precio dúo y precio mayorista;
-- elegir talla cuando el producto lo requiere;
-- preparar una cotización en el carrito y terminar por WhatsApp;
-- solicitar compatibilidad para una moto;
-- captar solicitudes de ventas al por mayor;
-- mostrar ubicación, horario y redes;
-- orientar con MotoBot y entregar la conversación a una persona solo cuando
-  corresponde.
+## 2. Objetivo y alcance vigente
 
-El estado actual es un prototipo local de diseño y desarrollo. No es todavía una
-arquitectura de producción ni una tienda con pago en línea.
+Motomanía es un catálogo público de accesorios, cascos, guantes y repuestos para
+motociclistas en Honduras. La primera versión de producción:
 
-## 2. Lectura obligatoria al comenzar
+- soportará aproximadamente 5,000 productos y miles de visitas al mes;
+- permitirá buscar, filtrar, revisar precios y elegir variantes;
+- mantendrá el carrito en el dispositivo;
+- terminará la cotización por WhatsApp;
+- no tendrá login, pagos en línea ni órdenes persistidas;
+- usará MotoBot para orientar y hará handoff a una persona cuando corresponda.
 
-1. Cumplir la puerta documental de la sección 0.
-2. Abrir el documento de la parte que se vaya a tocar:
+Los precios y la disponibilidad son referencias para cotizar. Existencia, talla,
+color, compatibilidad, instalación y precio final se confirman con una persona.
 
-| Si la solicitud trata de… | Leer también |
-| --- | --- |
-| estructura general | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y [docs/PROJECT-STRUCTURE.md](docs/PROJECT-STRUCTURE.md) |
-| inicio, ficha, carrito o responsive | [docs/FRONTEND.md](docs/FRONTEND.md), [docs/USER-FLOWS.md](docs/USER-FLOWS.md) y [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) |
-| productos, precios, imágenes o RMS | [docs/DATA-CATALOG.md](docs/DATA-CATALOG.md) |
-| servidor o API | [docs/SERVER-API.md](docs/SERVER-API.md) |
-| bot o OpenAI | [docs/AI-BOT.md](docs/AI-BOT.md) |
-| datos, credenciales o publicación | [docs/SECURITY.md](docs/SECURITY.md) |
-| textos, teléfonos, enlaces o tono | [docs/CONTENT-GUIDE.md](docs/CONTENT-GUIDE.md) |
-| ejecutar, probar o importar | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) y [docs/TESTING.md](docs/TESTING.md) |
-| decisiones históricas | [docs/DECISIONS.md](docs/DECISIONS.md) y [docs/CHANGELOG.md](docs/CHANGELOG.md) |
-| crear o mantener documentación | [docs/DOCUMENTATION-POLICY.md](docs/DOCUMENTATION-POLICY.md) |
+## 3. Arquitectura aprobada
 
-El índice completo está en [docs/README.md](docs/README.md).
+Esta decisión reemplaza la arquitectura de producción basada en HTML nativo,
+`server.js` y SQLite:
 
-## 3. Reglas que no deben romperse
+- Node.js 24 LTS, Next.js 16 App Router, React 19 y TypeScript estricto;
+- Tailwind CSS 4 y componentes accesibles reutilizables;
+- Next.js dinámico alojado en Hostinger Business;
+- Prisma 7 con una réplica pública MySQL/MariaDB;
+- SQL Server privado como sistema de origen, nunca consultado por el navegador ni
+  por una petición pública;
+- sincronizador privado con `mssql`, Zod y lotes de hasta 250/7 MiB cada
+  15 minutos;
+- imágenes optimizadas con Sharp y servidas desde almacenamiento/CDN;
+- caché de catálogo que solo se invalida después de una sincronización
+  publicada;
+- MotoBot recupera como máximo 10 productos relevantes antes de llamar a OpenAI.
 
-### Producto y carrito
+Flujo:
 
-- Una tarjeta abre `producto.html?id=<id>`. La ficha es una página, no un modal ni
-  una burbuja.
-- En las tarjetas el botón debe seguir diciendo **Agregar**. En cascos, ese botón
-  abre la ficha para elegir talla.
-- Un producto con `sizes` exige talla antes de agregarse.
-- Cada combinación `id + talla` es una línea distinta del carrito.
-- El nivel de precio se calcula con la cantidad total del mismo `id`, aunque esté
-  repartida entre tallas:
-  - 1 unidad: precio regular;
-  - 2 a 9: precio dúo;
-  - 10 o más: precio mayorista.
-- Los precios mostrados son una referencia para cotizar. Existencia, talla, color,
-  compatibilidad y precio final se confirman con una persona.
-- Los IDs del catálogo deben ser numéricos y estables. Cambiarlos rompe URLs y
-  puede eliminar líneas guardadas del carrito.
+```text
+SQL Server privado
+        ↓ usuario SELECT sobre vista pública
+sincronizador privado
+        ↓ HTTPS + lotes firmados
+API privada de sincronización
+        ↓ publicación atómica
+MySQL público + almacenamiento de imágenes
+        ↓
+Next.js dinámico y caché
+        ↓
+navegador
+```
 
-### MotoBot y WhatsApp
+El prototipo HTML/CSS/JS, SQLite y los scripts RMS anteriores son material
+heredado durante la migración. No deben convertirse en dependencias nuevas.
 
-- MotoBot ayuda primero dentro del chat.
-- Los asesores se muestran solo si `/api/chat` devuelve `handoff: true`.
-- El grupo de mayoreo se muestra solo para un `handoffType` mayorista.
-- El bot no debe inventar existencia, compatibilidad, instalación, colores,
-  envíos ni precios.
-- La clave de OpenAI vive únicamente en `.env` y en el servidor. Nunca debe
-  aparecer en HTML, JavaScript público, Markdown, capturas ni mensajes.
-- Los números están hoy en código cliente. Ocultarlos visualmente antes del
-  handoff es una regla de experiencia, no una medida de secreto.
+## 4. Reglas de producto y carrito
 
-### Diseño y responsive
+- La ruta canónica de una ficha es `/productos/[slug]`.
+- En las tarjetas el CTA dice **Agregar**. Si requiere talla, ese CTA abre la
+  ficha en vez de agregar una variante vacía.
+- `id` y `sku` son estables; no se reciclan ni cambian por razones visuales.
+- Un producto con variantes exige elegir una opción válida antes de agregarlo.
+- Cada combinación `productId + variant` (código estable opcional) es una línea
+  diferente.
+- El nivel de precio usa la cantidad total del mismo producto:
+  - 1 unidad: regular;
+  - 2 a 9: dúo;
+  - 10 o más: mayorista.
+- Los precios se guardan y calculan como enteros en centavos de lempira.
+- El servidor recalcula producto, variante y precio; nunca confía en totales del
+  navegador.
+- El carrito vive en `localStorage`; no crea una orden.
+- “Finalizar” construye un mensaje de WhatsApp y una persona confirma la venta.
+- El catálogo entrega entre 24 y 48 productos por página; nunca los 5,000 en una
+  sola respuesta.
 
-- Prioridad móvil sin dañar escritorio.
-- Conservar logo centrado en móvil, catálogo de dos columnas, carrito a pantalla
-  completa y formularios de una columna.
-- Conservar la identidad rojo, negro, blanco y gris; tipografías Barlow y Barlow
-  Condensed; titulares compactos y voz hondureña.
-- No reactivar bloques antiguos de categorías, promoción, historia o modal de
-  producto solo porque aún exista CSS para ellos.
-- No seguir agregando capas de CSS duplicadas. Si un cambio exige una regla
-  puntual, revisar primero la cascada existente. Una consolidación grande debe
-  ser una tarea separada con pruebas visuales.
+## 5. Reglas de datos y sincronización
 
-### Inicio
+- SQL Server es privado y la web pública jamás se conecta a él.
+- El usuario del sincronizador debe tener únicamente `SELECT`, idealmente sobre
+  una vista preparada.
+- Solo se admiten campos de la allowlist pública.
+- Está prohibido copiar costo, último costo, reposición, proveedor, margen,
+  clientes, notas internas o credenciales.
+- Una sincronización usa tablas de preparación y se publica de forma atómica.
+- Un lote fallido no modifica el catálogo visible.
+- El agente usa `requestId` determinista, cursor posterior al éxito y
+  solapamiento incremental de cinco minutos; la ventana se cierra con
+  `SYSUTCDATETIME()` en el origen.
+- Cada envío exige firma HMAC, fecha, identificador único y protección contra
+  reenvíos.
+- Cada lote admite hasta 250 productos/7 MiB; la API corta el stream al superar
+  8 MiB.
+- Cada request incluye `x-sync-content-sha256`: headers y digest se autentican
+  antes del body. Después se consumen nonce/cuota, se permiten dos cuerpos por
+  proceso durante 30 segundos y se verifica el hash real.
+- El proxy/WAF debe imponer sus propios límites de ingress; evaluar allowlist o
+  mTLS en staging.
+- Solo una corrida puede estar `RECEIVING`/`PUBLISHING`; el mutex, publicación y
+  liberación son transaccionales.
+- `ProductIdentity` conserva ID, SKU y slug históricos: no se cambian ni
+  reciclan.
+- Una sync `FULL` respeta mínimo y caída máxima configurados. El override manual
+  exige motivo explícito, firmado y auditable.
+- Una sincronización incremental ocurre cada 15 minutos y una completa por la
+  noche.
+- Las imágenes no se guardan como binarios en MySQL.
+- Cada imagen fuente admite como máximo 25 MiB y 40 megapíxeles; el optimizador
+  deduplica operaciones concurrentes del mismo hash.
+- Una publicación real falla si las URLs HTTPS de imagen no se verifican; el
+  publicador externo todavía es una integración obligatoria.
+- Antes de contratar o publicar, el diagnóstico completo debe comprobar:
+  - datos sin imágenes menores de 1.5 GB;
+  - imágenes optimizadas menores de 35 GB.
+- Si se supera un límite, se mantiene la aplicación y se cambia el destino a
+  Azure SQL/Blob; no se fuerza Hostinger.
 
-- Una visita normal a `index.html` comienza arriba.
-- Un hash o `?cart=open` sí debe llevar al destino correspondiente.
-- El orden visible con JavaScript es: hero, beneficios, productos,
-  compatibilidad, mayoreo, ubicación, canal de WhatsApp y footer.
+## 6. Reglas de MotoBot
 
-## 4. Arquitectura que se debe preservar
+- La clave de OpenAI vive solo en el entorno del servidor.
+- El navegador nunca recibe la clave ni llama a OpenAI directamente.
+- El servidor busca primero y envía al modelo como máximo 10 productos públicos
+  relevantes; está prohibido enviar el catálogo completo.
+- El bot no inventa existencia, color, talla, compatibilidad, instalación,
+  envío, descuento ni precio.
+- El carrito recibido se valida y recalcula en servidor.
+- Los asesores aparecen solo cuando la respuesta contiene `handoff: true`.
+- El grupo de mayoreo aparece solo para un handoff mayorista.
+- Toda ruta del bot debe tener límites de tamaño, frecuencia, tiempo y mensajes.
 
-- Frontend multipágina sin framework: HTML, CSS y JavaScript nativo.
-- `server.js` sirve los archivos, el catálogo y el proxy privado de IA.
-- `catalog.js` debe cargarse antes de `script.js` o `producto.js`.
-- El servidor carga el catálogo una vez al iniciar:
-  - usa `.data/motomania-dev.sqlite` si existe;
-  - usa los 8 productos demo de `catalog.js` si no existe.
-- `/catalog.js` es dinámico cuando lo sirve Node: inyecta los productos y después
-  ejecuta el runtime compartido de catálogo.
-- El navegador nunca se conecta a SQL Server ni a SQLite.
-- La importación de RMS es una operación separada y de desarrollo, no una
-  consulta en tiempo real.
+## 7. Diseño y accesibilidad
 
-Diagrama y detalles: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+- Mantener la identidad rojo, negro, blanco y gris.
+- Usar Barlow para interfaz y Barlow Condensed para títulos y precios.
+- Diseñar desde 360 px sin degradar escritorio.
+- Mantener catálogo de dos columnas en móvil cuando el contenido lo permita.
+- Carrito a pantalla completa y formularios de una columna en móvil.
+- Usar HTML semántico, foco visible, teclado, contraste suficiente, targets de al
+  menos 44 px y `prefers-reduced-motion`.
+- No introducir colores, tipografías ni espaciados fuera de los tokens.
+- No duplicar componentes o estilos para resolver una variante pequeña.
 
-## 5. Fuentes de verdad
+## 8. Seguridad obligatoria
 
-| Información | Fuente actual |
-| --- | --- |
-| estructura del inicio | `index.html` más el reordenamiento inicial de `script.js` |
-| estilos del inicio/carrito | `styles.css` |
-| comportamiento del inicio | `script.js` |
-| ficha de producto | `producto.html`, `producto.css`, `producto.js` |
-| asistente | `bot.js`, `bot.css` y `/api/chat` en `server.js` |
-| contrato de catálogo y carrito | `catalog.js` |
-| catálogo local de desarrollo | `.data/motomania-dev.sqlite` |
-| imágenes importadas | `assets/catalog/` |
-| snapshot público intermedio | `.data/rms-public-products.json` |
-| importación RMS | `scripts/import-rms-dev.ps1` |
-| construcción SQLite | `scripts/build-dev-catalog.js` |
-| decisiones y estado | `docs/DECISIONS.md` y `docs/STATUS.md` |
+- No abrir, imprimir, copiar ni documentar `.env`.
+- No incluir valores reales de hosts, usuarios, claves o teléfonos privados en
+  respuestas o Markdown.
+- No usar `SELECT *`.
+- No consultar tablas internas por comodidad.
+- No exponer Prisma, MySQL o SQL Server al navegador.
+- No registrar cuerpos completos de sincronización, conversaciones o datos
+  personales.
+- Validar todo input externo con Zod y límites explícitos.
+- Mantener secretos separados entre desarrollo, CI y producción.
+- `CATALOG_ALLOW_DEMO` jamás habilita un catálogo demo en una URL pública; el
+  arranque de producción debe usar `npm start`.
+- El repositorio y `/api/health` repiten la barrera: sin MySQL solo se admite
+  demo con opt-in explícito y URL loopback; de otro modo health es `503`.
+- Health usa single-flight/caché de 10 segundos y el pool corta
+  adquisición/conexión/socket a 5 segundos.
+- `NEXT_PUBLIC_SITE_URL` debe ser correcta durante el build de producción.
+- `TRUSTED_PROXY_HOPS` es obligatorio y se fija solo después de medir la cadena
+  real en staging; la IP se valida contando saltos desde la derecha.
+- Chat, búsqueda y carrito usan cuota por cliente y circuito global en memoria.
+  Este control es para una instancia y no reemplaza el proxy/WAF.
+- Chat y carrito cortan bodies a 15 segundos y limitan toda la operación a
+  24/64 ejecuciones simultáneas por proceso.
+- No ajustar esas cuotas ni añadir identidad alternativa sin medir antes falsos
+  `429` por CGNAT móvil hondureño en staging.
+- No servir `docs/`, `AGENTS.md`, migraciones, scripts ni archivos fuente como
+  contenido público.
 
-`.data/` y `assets/catalog/` son generados. No se editan a mano.
+## 9. Organización objetivo
 
-## 6. Diccionario del proyecto
+```text
+src/
+├─ app/                  rutas, páginas, metadatos y API
+├─ components/           UI y layout reutilizable
+├─ features/             catálogo, carrito, compatibilidad, mayoreo y bot
+├─ server/               base, repositorios, servicios, seguridad y sync
+├─ config/               configuración pública validada
+└─ lib/                  tipos y utilidades compartidas
+prisma/                  esquema y migraciones MySQL
+tools/catalog-sync/      agente privado de SQL Server
+tests/                   unitarias, integración, E2E y carga
+docs/                    memoria del proyecto
+```
 
-| Término | Significado en Motomanía |
-| --- | --- |
-| catálogo público | únicamente datos que pueden llegar al navegador: producto, SKU, descripción, precios de venta, promoción, talla, imagen y estado público |
-| RMS | base comercial externa usada solo como origen de una importación controlada |
-| snapshot | JSON público y saneado generado por el importador antes de construir SQLite |
-| SQLite de desarrollo | copia local, saneada y de solo lectura para diseñar con productos reales |
-| catálogo inyectado | arreglo que `server.js` coloca temporalmente en `window.__MOTOMANIA_PRODUCTS__` |
-| runtime de catálogo | helpers publicados como `window.MotomaniaCatalog` |
-| regular | precio unitario para una unidad |
-| dúo | precio unitario desde dos unidades del mismo producto |
-| mayorista | precio unitario desde diez unidades del mismo producto |
-| talla | variante validada contra `product.sizes`; en la importación se usa sobre todo para cascos |
-| línea de carrito | combinación única de producto y talla |
-| handoff | recomendación del bot para pasar a atención humana |
-| retail | atención normal de tienda |
-| wholesale / mayoreo | atención para compras desde diez unidades |
-| visita limpia | entrada al inicio sin hash y sin `?cart=open` |
-| fuente demo | ocho productos dentro de `catalog.js` usados si no hay SQLite |
-| archivo legacy | archivo que permanece en la carpeta, pero no participa en el flujo actual |
+No añadir NestJS, microservicios, Redis, Docker, Kubernetes ni
+Elasticsearch/OpenSearch sin una nueva ADR.
 
-## 7. Datos y seguridad
+## 10. Flujo de trabajo y evidencia
 
-Clasificación mínima:
+Antes de trabajar:
 
-- **Público:** campos permitidos del catálogo, imágenes, precios de venta,
-  ubicación, horario y enlaces comerciales.
-- **Privado:** `.env`, credenciales, host y usuario de base, archivos internos,
-  snapshots y SQLite.
-- **Prohibido publicar o copiar:** costo, último costo, costo de reposición,
-  proveedor, márgenes, credenciales y datos internos de RMS.
+1. revisar `git status` y conservar cambios ajenos;
+2. leer la memoria obligatoria;
+3. identificar fuentes de verdad y riesgos;
+4. hacer el cambio mínimo coherente con la arquitectura.
 
-Reglas:
+Después:
 
-- No leer ni imprimir `.env`.
-- No guardar contraseñas en scripts, documentación, commits o respuestas.
-- No ampliar el `SELECT` de importación sin revisar la lista pública permitida.
-- La intención de conexión de solo lectura no sustituye permisos reales: el
-  usuario SQL debe tener únicamente `SELECT`, idealmente sobre una vista pública.
-- No exponer este servidor local a Internet: escucha en la red para probar en
-  celular, pero no tiene TLS ni autenticación.
-- La documentación no contiene secretos. Aun así, antes de producción conviene
-  bloquear `docs/`, `AGENTS.md` y archivos `.md` en el servidor estático.
+1. ejecutar `npm run validate`;
+2. ejecutar `npm run test:e2e` si cambió un flujo de usuario;
+3. ejecutar `npm run test:load` si cambió catálogo, caché, búsqueda o base;
+4. revisar 360, 768 y 1440 px si cambió interfaz;
+5. revisar consola, accesibilidad y enlaces;
+6. comprobar ausencia de secretos y campos prohibidos;
+7. actualizar documentación y añadir una entrada a `docs/CHANGELOG.md`;
+8. reportar una tabla breve de validaciones con comando, resultado y evidencia.
 
-Leer [docs/SECURITY.md](docs/SECURITY.md) antes de cualquier trabajo con datos.
+`npm run validate` debe cubrir, como mínimo, formato, lint, TypeScript, pruebas
+unitarias y `build:validation`. Ese build usa demo loopback, su `.next` es solo
+QA y no se despliega. Producción ejecuta `npm run build` de nuevo con variables
+reales. `validate` no sustituye las pruebas E2E, visuales o de carga cuando
+correspondan.
 
-## 8. Forma de trabajar
+## 11. Memoria documental obligatoria
 
-1. Inspeccionar el estado real y conservar cambios existentes del usuario.
-2. Hacer la modificación más pequeña que resuelva la solicitud.
-3. No cambiar de framework ni de modelo de datos sin una decisión explícita.
-4. Validar inicio, ficha, carrito y móvil/escritorio cuando el cambio los toque.
-5. Actualizar la memoria como requisito de cierre:
-   - `docs/STATUS.md` si cambia el estado o los pendientes;
-   - `docs/DECISIONS.md` si cambia una regla arquitectónica;
-   - `docs/CHANGELOG.md` si se entrega una mejora material;
-   - el documento temático correspondiente si cambió su contrato.
-6. Crear y enlazar un documento nuevo si el tema aún no tiene una fuente de
-   verdad.
-7. Validar los enlaces Markdown.
-8. Al terminar, explicar el resultado en español sencillo.
+Todo cambio material debe actualizar en la misma tarea:
 
-## 9. Verificación mínima
+- el documento temático afectado;
+- `docs/STATUS.md` si cambia el estado o los pendientes;
+- `docs/DECISIONS.md` si cambia una regla arquitectónica;
+- `docs/CHANGELOG.md`;
+- `docs/README.md` y esta tabla si se crea un documento.
 
-Antes de dar por terminada una modificación:
+Todos los enlaces Markdown locales deben existir. Una consulta de solo lectura
+puede terminar sin cambios documentales si no modificó el proyecto ni descubrió
+información nueva.
 
-- ejecutar revisión de sintaxis de los JavaScript tocados;
-- comprobar `/api/health` si se tocó servidor, catálogo o bot;
-- verificar que cada imagen del catálogo apuntada exista si se tocaron datos;
-- probar al menos un producto con talla y otro sin talla si se tocó carrito;
-- revisar un ancho móvil y uno de escritorio si cambió interfaz;
-- confirmar que no se añadió ningún campo sensible o secreto.
+## 12. Estado resumido
 
-La lista detallada está en [docs/TESTING.md](docs/TESTING.md).
-
-## 10. Estado resumido
-
-A fecha de la última auditoría:
-
-- catálogo local activo: 100 productos y 100 imágenes;
-- categorías: 81 Accesorios, 17 Cascos y 2 Guantes;
-- paginación: 4 productos por página;
-- fuente del servidor: `sqlite-dev`;
-- MotoBot visible, pero la IA no está activada en el servidor local;
-- sitio en fase de diseño/desarrollo, no de producción.
-
-No asumir que estos números siguen iguales: confirmarlos en
-[docs/STATUS.md](docs/STATUS.md) y con `/api/health`.
+El stack está aprobado para el alcance y la implementación local existe; las
+puertas de infraestructura real y el despliegue siguen pendientes. Antes de
+afirmar que una capacidad está en producción, confirmarla en
+[docs/ARCHITECTURE-AUDIT.md](docs/ARCHITECTURE-AUDIT.md),
+[docs/STATUS.md](docs/STATUS.md), el código real y las validaciones
+correspondientes.

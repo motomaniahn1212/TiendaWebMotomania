@@ -1,0 +1,10 @@
+.next
+coverage
+node_modules
+playwright-report
+test-results
+public/products
+src/generated
+legacy
+package-lock.json
+.env.example

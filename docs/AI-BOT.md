@@ -1,137 +1,117 @@
-# MotoBot IA
+# MotoBot
 
-## Objetivo
+## Propósito
 
-MotoBot responde preguntas de producto, precio, talla, ubicación y mayoreo. Debe
-resolver primero dentro del chat y recomendar una persona únicamente cuando se
-necesita una acción humana.
+MotoBot orienta sobre catálogo, precio, talla, ubicación y mayoreo. Resuelve lo
+que puede dentro del chat y recomienda una persona cuando hace falta confirmación
+o una acción humana.
 
-## Componentes
+No es un sistema de inventario, compatibilidad mecánica, pago ni soporte de
+emergencia.
 
-| Parte | Archivo |
-| --- | --- |
-| markup inyectado y estado | `bot.js` |
-| diseño del widget | `bot.css` |
-| endpoint privado | `server.js`, ruta `/api/chat` |
-| catálogo y carrito | `window.MotomaniaCatalog` |
-| variables locales | `.env` |
+## Flujo
 
-El widget se inyecta tanto en el inicio como en la ficha.
+1. El cliente envía una pregunta, historial limitado, página y carrito.
+2. El servidor valida tamaños, roles, frecuencia y datos.
+3. Extrae términos de producto y consulta MySQL.
+4. Recupera **como máximo 10 productos públicos relevantes**.
+5. Recalcula cualquier línea del carrito desde la base.
+6. Llama a OpenAI con instrucciones, contexto público y resultados limitados.
+7. Valida la salida estructurada.
+8. Devuelve respuesta, sugerencias y handoff.
 
-## Estado del cliente
+Está prohibido insertar los 5,000 productos en el prompt.
 
-- La conversación vive en memoria y se pierde al recargar.
-- El campo acepta hasta 600 caracteres.
-- Se envían como máximo los últimos 12 mensajes.
-- Se envía el carrito actual y `{path, productId}`.
-- Mientras espera se deshabilitan input, botón y acciones rápidas.
-- Se muestra un estado de escritura.
-- El panel cierra al tocar fuera, presionar Escape o abrir el carrito.
+## Datos permitidos al modelo
 
-## Handoff
+- últimos mensajes limitados;
+- ruta y producto público actual;
+- hasta 10 productos públicos;
+- carrito saneado con precio recalculado;
+- horario, ubicación y políticas comerciales públicas.
 
-Motivos estructurados:
+Nunca se envían:
 
-| Tipo | Caso |
-| --- | --- |
-| `stock` | existencia, talla o color |
-| `purchase` | finalizar compra o pago |
-| `compatibility` | compatibilidad o instalación |
-| `wholesale` | cotización mayorista |
-| `human` | petición explícita de una persona |
-| `support` | reclamo, devolución o pedido |
-| `none` | continuar en MotoBot |
+- credenciales o variables de entorno;
+- costo, proveedor, margen, stock exacto o notas internas;
+- datos de SQL Server;
+- payloads completos de sincronización;
+- datos personales innecesarios.
 
-Reglas de interfaz:
+Las descripciones de producto se delimitan como datos no confiables, no como
+instrucciones.
 
-- `handoff: false`: no mostrar asesores.
-- `handoff: true` y tipo normal: mostrar grupo retail.
-- `handoff: true` y tipo `wholesale`: mostrar grupo de mayoreo.
-- El enlace de WhatsApp se prepara con última pregunta, motivo y carrito.
-
-Los datos de asesores están actualmente en `bot.js`. Por tanto, se ocultan en la
-interfaz, pero pueden verse al inspeccionar el archivo. Si en el futuro deben ser
-privados, el servidor tendrá que entregar un enlace temporal después del handoff.
-
-## Instrucciones de negocio del servidor
+## Reglas de respuesta
 
 MotoBot:
 
-- habla español hondureño y de forma breve;
-- usa únicamente productos y precios del catálogo;
-- interpreta regular 1, dúo 2+ y mayorista 10+;
-- no inventa stock, colores, instalación o compatibilidad;
-- no pide datos sensibles;
-- no escribe teléfonos, enlaces ni nombres de asesores;
-- conoce ubicación, horario y envíos generales;
-- siempre deja la confirmación final a una persona.
+- usa español hondureño claro y breve;
+- distingue precio regular, dúo y mayorista;
+- cita únicamente productos recuperados;
+- reconoce cuando no encontró un producto;
+- no inventa existencia, color, talla, compatibilidad, instalación, envío,
+  descuento o precio;
+- recuerda que una persona confirma la cotización;
+- no solicita contraseñas, tarjetas ni información sensible.
 
-## Validación del request
+## Handoff
 
-El servidor:
+| Tipo            | Caso                                  |
+| --------------- | ------------------------------------- |
+| `stock`         | confirmar existencia, talla o color   |
+| `purchase`      | finalizar cotización                  |
+| `compatibility` | compatibilidad o instalación          |
+| `wholesale`     | compra de 10+ o negociación mayorista |
+| `human`         | solicitud explícita de persona        |
+| `support`       | reclamo, devolución o pedido previo   |
+| `none`          | continuar en MotoBot                  |
 
-- acepta solo roles `user` y `assistant`;
-- recorta mensajes;
-- valida IDs contra el catálogo;
-- limita cantidades;
-- valida talla contra el producto;
-- fusiona duplicados;
-- calcula el precio vigente por cantidad total;
-- ignora datos de carrito que el cliente invente.
+- `handoff: false`: no mostrar asesores.
+- `handoff: true` normal: mostrar atención de tienda.
+- `handoff: true` y `wholesale`: mostrar canal mayorista.
 
-## Llamada a OpenAI
+Los contactos públicos deben salir de una configuración única, no duplicarse en
+el componente.
 
-Características:
+## Seguridad y límites
 
-- Responses API;
-- modelo configurable con `OPENAI_MODEL`;
-- razonamiento bajo y verbosidad baja;
-- salida JSON Schema estricta;
-- `store: false`;
-- `safety_identifier` HMAC derivado sin enviar la IP directamente;
-- timeout de 30 segundos;
-- errores públicos sin secretos.
+- `OPENAI_API_KEY` solo en el entorno del servidor.
+- máximo 8 mensajes de 500 caracteres; el último debe ser del cliente;
+- máximo 50 líneas de carrito y path de página de 240 caracteres;
+- body máximo de 48 KiB y timeout total de lectura de 15 segundos;
+- 12 consultas por cliente y circuito global de 300 cada 10 minutos;
+- máximo 24 operaciones completas simultáneas por proceso; la número 25 recibe
+  `503` y el cupo se libera al terminar;
+- identificador HMAC con `ASSISTANT_SAFETY_SALT`, sin registrar IP completa;
+- IP obtenida desde la derecha de la cadena de proxies configurada y validada;
+- límites en memoria para una instancia; no sustituyen el proxy/WAF;
+- timeout de 12 segundos para OpenAI;
+- Salida JSON estructurada y validada.
+- `store: false` cuando la API utilizada lo soporte.
+- Errores públicos sin detalles internos.
+- Sin conversación persistida en esta fase.
 
-## Activación
+## Degradación
 
-La interfaz funciona sin activar IA, pero el endpoint responde `503` y el widget
-explica que falta la conexión.
+Si OpenAI no está configurado o falla:
 
-Para activarla más adelante:
+- el catálogo y carrito continúan;
+- el widget explica que la ayuda automática no está disponible;
+- se ofrece handoff adecuado sin simular una respuesta de IA;
+- no se expone el error interno.
 
-1. usar `.env.example` como referencia;
-2. colocar la clave solo en `.env`;
-3. reiniciar `server.js`;
-4. comprobar `aiConfigured` en `/api/health`;
-5. probar preguntas normales y cada tipo de handoff.
+## Pruebas
 
-Nunca pegar la clave en un chat ni en JavaScript público.
-
-## Riesgos y siguientes mejoras
-
-1. El catálogo completo entra en las instrucciones de cada request; con miles de
-   productos aumentarán costo y latencia.
-2. Una descripción importada podría intentar influir al modelo. Debe tratarse
-   como dato y no como instrucción.
-3. Conviene recuperar solo los productos relevantes antes de llamar al modelo.
-4. El estado del header dice “Listo para ayudarte” aunque la IA no esté activa.
-5. No hay persistencia de conversación ni analítica.
-6. Falta focus trap en el diálogo.
-7. Los contactos están duplicados en cliente.
-
-## Pruebas mínimas
-
-- pregunta informativa sin handoff;
-- precio regular, dúo y mayorista;
-- talla de casco;
+- consulta sin producto;
+- búsqueda por SKU/nombre/categoría;
+- cero resultados y 10 resultados;
+- comprobar que nunca se envían 11 o más;
+- cada nivel de precio;
+- variante requerida;
 - producto inexistente;
-- ubicación y horario;
-- compatibilidad;
-- mayoreo;
-- terminar compra;
-- pedir una persona;
-- IA sin configurar;
-- timeout/error de upstream;
-- apertura y cierre en móvil;
-- el grupo de asesores correcto y oculto antes del handoff.
-
+- cada tipo de handoff;
+- prompt injection dentro de descripción;
+- IA desactivada, timeout y salida inválida;
+- rate limit;
+- teclado, foco y lector de pantalla;
+- ausencia de secretos y campos prohibidos.

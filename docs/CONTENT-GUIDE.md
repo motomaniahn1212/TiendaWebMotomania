@@ -1,57 +1,48 @@
 # Guía de contenido
 
-## Nombre y mercado
+## Marca y mercado
 
-- Marca en texto: **Motomanía**.
+- Marca escrita: **Motomanía**.
 - Mercado: Honduras.
-- Moneda: lempiras con prefijo `L`.
+- Moneda: lempiras, prefijo `L`.
 - Locale técnico: `es-HN`.
 
 ## Voz
 
-Usar español hondureño natural y voseo:
-
-- necesitás;
-- comprá;
-- elegí;
-- recibí;
-- encontrá;
-- consultá;
-- contanos;
-- confirmá.
+Usar español hondureño natural y voseo: necesitás, comprá, elegí, recibí,
+encontrá, consultá, contanos y confirmá.
 
 Tono:
 
-- claro;
-- breve;
-- útil;
-- enérgico;
+- claro y breve;
+- útil y enérgico;
+- confiable;
 - sin exageraciones;
-- sin promesas que dependan de inventario.
+- sin prometer algo que depende de inventario o de una persona.
 
 ## Mensajes de confianza
 
-Repetir cuando corresponda:
+Mostrar cuando corresponda:
 
 - precios en lempiras;
-- existencia sujeta a confirmación;
+- disponibilidad sujeta a confirmación;
 - talla y color se confirman;
 - compatibilidad e instalación se validan con asesor;
-- precio final se confirma antes de comprar;
-- envíos nacionales disponibles, costo y plazo por confirmar.
+- subtotal y precio son referencia de cotización;
+- envío, costo y plazo se confirman.
 
-## Lo que no se debe afirmar
+No afirmar:
 
 - stock exacto en tiempo real;
 - compatibilidad garantizada;
 - instalación incluida;
 - envío gratis;
-- precio final irrevocable;
+- precio irrevocable;
 - certificaciones no verificadas;
-- descuentos fuera de los datos;
-- miles de productos si el catálogo publicado no lo respalda.
+- descuento fuera del catálogo;
+- una cantidad de productos que no se haya comprobado en producción.
 
-## CTAs vigentes
+## Acciones
 
 - COMPRAR AHORA;
 - AGREGAR;
@@ -62,72 +53,72 @@ Repetir cuando corresponda:
 - ABRIR EN GOOGLE MAPS;
 - PREGUNTALE A MOTOBOT.
 
-Usar un verbo y un destino claro. No mezclar dos acciones en el mismo botón.
+Usar un verbo y destino claro. “Abrir WhatsApp” no significa que el mensaje fue
+enviado.
 
 ## Términos comerciales
 
-- **Precio regular:** una unidad.
-- **Precio dúo:** desde dos unidades del mismo producto.
-- **Precio mayorista:** desde diez unidades del mismo producto.
-- **Subtotal:** referencia calculada antes de confirmar.
-- **Disponible para cotizar:** no equivale a inventario garantizado.
+- regular: una unidad;
+- dúo: 2–9 del mismo producto;
+- mayorista: 10+ del mismo producto;
+- subtotal: referencia calculada;
+- disponible para cotizar: no equivale a existencia garantizada.
 
-## Contactos y enlaces
+## Configuración pública
 
-Los valores públicos están actualmente repartidos en:
+Teléfonos, asesores, horario, ubicación, redes, mapa, canal y enlaces deben
+mantenerse en una única configuración pública validada bajo `src/config/`.
 
-- topbar del inicio;
-- checkout y compatibilidad en `script.js`;
-- consulta de producto en `producto.js`;
-- asesores de mayoreo en `index.html`;
-- asesores de handoff en `bot.js`;
-- redes, mapa, canal y video en `index.html`.
+Reglas:
 
-Si cambia un contacto, revisar todos esos puntos. Siguiente mejora recomendada:
-un único archivo/configuración pública de contactos consumido por las páginas.
-
-No copiar números en la documentación: así se evita que queden versiones
-contradictorias.
-
-## Ubicación y horario
-
-La fuente de verdad pública actual está en:
-
-- sección `#ubicacion` de `index.html`;
-- instrucciones de MotoBot en `server.js`;
-- footer de `index.html`.
-
-Un cambio debe actualizar las tres superficies. El footer hoy resume solo parte
-del horario, por lo que debe revisarse si cambia la apertura dominical.
+- no duplicar valores en componentes;
+- no copiar números reales a documentación;
+- cambio de contacto requiere probar todos los enlaces;
+- distinguir canal retail de mayoreo;
+- los secretos no pertenecen a configuración pública.
 
 ## Producto
 
 Nombre:
 
-- conservar el nombre comercial importado;
-- evitar reescribir automáticamente marcas o modelos;
-- escapar HTML.
+- conservar el nombre comercial autorizado;
+- no reescribir automáticamente marcas o modelos;
+- normalizar espacios y escapar contenido.
 
 Descripción:
 
-- pública y orientada a decisión;
-- sin notas internas;
-- sin costo/proveedor;
-- no debe contener instrucciones para el bot;
-- idealmente explica uso y qué confirmar.
+- orientada a decidir;
+- sin notas internas, costo o proveedor;
+- tratada como dato no confiable para MotoBot;
+- indica qué debe confirmar una persona.
 
-## SEO y social
+## SEO
 
 Inicio:
 
-- title, description y OG en `index.html`;
-- imagen `og.png`.
+- title y description únicos;
+- canonical;
+- Open Graph de marca;
+- datos estructurados de organización.
 
 Producto:
 
-- title y meta description se cambian en cliente;
-- todavía no hay OG, canonical ni HTML generado por producto.
+- metadatos renderizados en servidor;
+- canonical `/productos/[slug]`;
+- Open Graph con imagen;
+- JSON-LD de producto sin inventar rating o stock;
+- 404 real para slug inexistente.
 
-No prometer SEO completo hasta contar con rutas renderizadas en servidor o
-páginas estáticas por producto.
+Catálogo:
 
+- títulos legibles para filtros/páginas;
+- sitemap con productos públicos;
+- no indexar APIs, rutas internas ni staging.
+
+## Errores
+
+- explicar qué ocurrió en lenguaje humano;
+- ofrecer una acción de recuperación;
+- no mostrar stack traces, códigos internos o datos de base;
+- no culpar al usuario;
+- diferenciar “sin resultados” de “servicio no disponible”.
