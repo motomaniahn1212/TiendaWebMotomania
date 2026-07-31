@@ -1,13 +1,21 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Check, Clock3, MapPin, PackageCheck, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Clock3,
+  MapPin,
+  MessageCircle,
+  PackageCheck,
+  ShieldCheck,
+  Tags,
+} from "lucide-react";
 import { unstable_cache } from "next/cache";
 import { ProductGrid } from "@/features/catalog/components/product-grid";
-import { CompatibilityForm } from "@/features/compatibility/compatibility-form";
+import { HeroCarousel } from "@/components/home/hero-carousel";
 import { WholesaleForm } from "@/features/wholesale/wholesale-form";
 import { createCatalogRepository } from "@/server/repositories/catalog-repository";
 import { demoProducts } from "@/data/demo-products";
-import { siteConfig } from "@/config/site";
+import { siteConfig, whatsappUrl } from "@/config/site";
 import { serializeJsonLd } from "@/lib/json-ld";
 
 const getFeaturedProducts = unstable_cache(
@@ -43,38 +51,7 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(localBusiness) }}
       />
 
-      <section className="home-hero">
-        <Image
-          src="/products/demo-motorcycle.webp"
-          alt="Motociclista listo para recorrer Honduras"
-          fill
-          loading="eager"
-          fetchPriority="high"
-          sizes="100vw"
-        />
-        <div className="hero-shade" aria-hidden />
-        <div className="hero-accent" aria-hidden />
-        <div className="hero-content content-shell">
-          <p>TODO PARA TU MOTO</p>
-          <h1>
-            ¿QUÉ LE HACE FALTA
-            <br />
-            <em>A TU MOTO?</em>
-          </h1>
-          <span>Encontrá equipo, protección y accesorios para vivir mejor cada ruta.</span>
-          <Link className="button-primary" href="/productos">
-            EXPLORAR CATÁLOGO <ArrowRight aria-hidden />
-          </Link>
-        </div>
-        <div className="hero-proof">
-          <strong>100%</strong>
-          <span>
-            PASIÓN
-            <br />
-            POR LAS MOTOS
-          </span>
-        </div>
-      </section>
+      <HeroCarousel />
 
       <section className="benefit-strip" aria-label="Beneficios de Motomanía">
         <article>
@@ -125,32 +102,65 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="finder-section" id="compatibilidad">
-        <div className="content-shell editorial-grid">
+      <section className="finder-section" id="respaldo">
+        <div className="content-shell editorial-grid trust-grid">
           <div className="editorial-copy">
-            <p className="eyebrow">ENCONTRÁ LO CORRECTO A LA PRIMERA</p>
+            <p className="eyebrow">MOTOMANÍA ESTÁ CON VOS</p>
             <h2 className="display-title">
-              ¿QUÉ MOTO
+              RODÁ TRANQUILO.
               <br />
-              <em>TENÉS?</em>
+              <em>TE RESPALDAMOS.</em>
             </h2>
             <p className="section-copy">
-              Contanos qué moto usás y qué estás buscando. Un asesor verificará compatibilidad antes
-              de que hagás tu compra.
+              Encontrá equipo, accesorios y repuestos con atención humana para confirmar cada
+              detalle antes de tu compra.
             </p>
-            <ul className="feature-list">
-              <li>
-                <Check aria-hidden /> Evitá comprar piezas incorrectas
-              </li>
-              <li>
-                <Check aria-hidden /> Recibí recomendaciones para tu modelo
-              </li>
-              <li>
-                <Check aria-hidden /> Confirmá existencia por WhatsApp
-              </li>
-            </ul>
+            <div className="trust-actions">
+              <Link className="button-primary" href="/productos">
+                VER PRODUCTOS <ArrowRight aria-hidden />
+              </Link>
+              <a
+                className="button-outline"
+                href={whatsappUrl(
+                  "Hola, quiero recibir asesoría sobre los productos de Motomanía.",
+                )}
+                target="_blank"
+                rel="noreferrer"
+              >
+                HABLAR CON UN ASESOR
+              </a>
+            </div>
           </div>
-          <CompatibilityForm />
+          <div className="trust-panel" aria-label="Beneficios de comprar en Motomanía">
+            <article>
+              <PackageCheck aria-hidden />
+              <div>
+                <strong>PRODUCTOS SELECCIONADOS</strong>
+                <p>Equipo y accesorios pensados para motociclistas.</p>
+              </div>
+            </article>
+            <article>
+              <ShieldCheck aria-hidden />
+              <div>
+                <strong>ASESORÍA PERSONALIZADA</strong>
+                <p>Confirmamos los detalles importantes antes de comprar.</p>
+              </div>
+            </article>
+            <article>
+              <Tags aria-hidden />
+              <div>
+                <strong>MEJOR PRECIO POR CANTIDAD</strong>
+                <p>Precios dúo y mayorista aplicados automáticamente.</p>
+              </div>
+            </article>
+            <article>
+              <MessageCircle aria-hidden />
+              <div>
+                <strong>COTIZACIÓN POR WHATSAPP</strong>
+                <p>Prepará tu carrito y continuá con atención humana.</p>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
 
@@ -226,17 +236,21 @@ export default async function HomePage() {
               </a>
             </div>
           </div>
-          <div className="location-visual" aria-label="Motomanía en el centro de Honduras">
-            <span>1 &amp; 2 CALLE</span>
-            <strong>7ª AVENIDA</strong>
-            <small>BARRIO EL CENTRO · HONDURAS</small>
+          <div className="location-map">
+            <iframe
+              src={siteConfig.address.mapsEmbed}
+              title="Mapa de ubicación de Motomanía Honduras"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
           </div>
         </div>
       </section>
 
       <section className="channel-section">
         <div className="channel-marquee" aria-hidden>
-          OFERTAS · NOVEDADES · RUTAS · OFERTAS · NOVEDADES · RUTAS
+          OFERTAS · NOVEDADES · RUTAS
         </div>
         <div className="channel-content content-shell">
           <div>

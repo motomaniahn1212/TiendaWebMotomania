@@ -261,7 +261,7 @@ export function AssistantWidget() {
               id="assistant-input"
               value={input}
               maxLength={500}
-              placeholder="Ej. casco talla M o luces para mi moto"
+              placeholder="Escribí lo que estás buscando…"
               onChange={(event) => setInput(event.target.value)}
             />
             <button type="submit" disabled={sending || input.trim().length < 2}>

@@ -11,14 +11,14 @@ test.describe("ficha de producto", () => {
       /\/productos\/casco-apex-gt-1$/,
     );
     await expect(page.getByRole("region", { name: /imágenes de casco apex gt/i })).toBeVisible();
-    await expect(page.getByRole("group", { name: /elegí una opción/i })).toBeVisible();
+    await expect(page.getByRole("group", { name: /elegí una opción/i })).toHaveCount(0);
 
     const missingResponse = await page.goto("/productos/producto-inexistente-e2e");
     expect(missingResponse?.status()).toBe(404);
   });
 
   test("exige variante y cambia regular, dúo y mayorista según cantidad", async ({ page }) => {
-    await page.goto("/productos/casco-apex-gt-1");
+    await page.goto("/productos/guantes-street-pro-3");
 
     const addButton = page.getByRole("button", {
       name: /agregar al carrito/i,
@@ -46,7 +46,7 @@ test.describe("ficha de producto", () => {
   });
 
   test("agrega una variante válida y abre el carrito recalculado", async ({ page }) => {
-    await page.goto("/productos/casco-apex-gt-1");
+    await page.goto("/productos/guantes-street-pro-3");
     await waitForReactHydration(page.getByRole("button", { name: /agregar al carrito/i }));
     const variantGroup = page.getByRole("group", { name: /elegí una opción/i });
     const largeVariant = variantGroup.getByRole("radio", { name: "L", exact: true });
@@ -62,7 +62,7 @@ test.describe("ficha de producto", () => {
 
     const dialog = page.getByRole("dialog", { name: /tu carrito/i });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("heading", { name: "Casco Apex GT" })).toBeVisible();
+    await expect(dialog.getByRole("heading", { name: "Guantes Street Pro" })).toBeVisible();
     await expect(dialog.getByText(/opción: l/i)).toBeVisible();
     await expect(dialog.getByRole("link", { name: /finalizar por whatsapp/i })).toHaveAttribute(
       "href",
@@ -76,11 +76,11 @@ test.describe("ficha de producto", () => {
         "motomania-cart-v3",
         JSON.stringify({
           version: 3,
-          lines: [{ productId: 1, variant: "M", quantity: 1 }],
+          lines: [{ productId: 3, variant: "M", quantity: 1 }],
         }),
       );
     });
-    await page.goto("/productos/casco-apex-gt-1");
+    await page.goto("/productos/guantes-street-pro-3");
 
     await expect(page.getByText("Precio dúo", { exact: true })).toBeVisible();
     await expect(page.getByText(/precio según 2 en total/i)).toBeVisible();
@@ -96,7 +96,7 @@ test.describe("carrito local", () => {
   test("persiste solo identificadores y recalcula el precio en servidor", async ({ page }) => {
     await page.goto("/productos");
 
-    const card = page.locator("article.product-card").filter({ hasText: "Guantes Street Pro" });
+    const card = page.locator("article.product-card").filter({ hasText: "Guantes Aero Mesh" });
     await waitForReactHydration(card.getByRole("button", { name: /^agregar/i }));
     await card.getByRole("button", { name: /^agregar/i }).click();
 
@@ -106,7 +106,7 @@ test.describe("carrito local", () => {
     );
     expect(stored).toEqual({
       version: 3,
-      lines: [{ productId: 3, quantity: 1 }],
+      lines: [{ productId: 6, quantity: 1 }],
     });
     expect(JSON.stringify(stored)).not.toMatch(/price|subtotal|totalCents/i);
 
@@ -120,23 +120,23 @@ test.describe("carrito local", () => {
     expect((await cartResponse).status()).toBe(200);
 
     const dialog = page.getByRole("dialog", { name: /tu carrito/i });
-    await expect(dialog.getByRole("heading", { name: "Guantes Street Pro" })).toBeVisible();
-    await expect(dialog.getByText(/895/).first()).toBeVisible();
+    await expect(dialog.getByRole("heading", { name: "Guantes Aero Mesh" })).toBeVisible();
+    await expect(dialog.getByText(/695/).first()).toBeVisible();
 
     const repriceResponse = page.waitForResponse(
       (response) =>
         response.url().endsWith("/api/catalog/cart") && response.request().method() === "POST",
     );
-    await dialog.getByRole("button", { name: /aumentar guantes street pro/i }).click();
+    await dialog.getByRole("button", { name: /aumentar guantes aero mesh/i }).click();
     expect((await repriceResponse).status()).toBe(200);
-    await expect(dialog.getByText(/825/).first()).toBeVisible();
+    await expect(dialog.getByText(/645/).first()).toBeVisible();
 
     const checkout = dialog.getByRole("link", {
       name: /finalizar por whatsapp/i,
     });
     const checkoutUrl = new URL((await checkout.getAttribute("href")) ?? "");
     expect(checkoutUrl.hostname).toBe("wa.me");
-    expect(checkoutUrl.searchParams.get("text")).toContain("2 × Guantes Street Pro");
+    expect(checkoutUrl.searchParams.get("text")).toContain("2 × Guantes Aero Mesh");
 
     await page.reload();
     await expect(page.getByLabel(/2 productos en el carrito/i)).toBeVisible();

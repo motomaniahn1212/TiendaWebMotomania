@@ -7,7 +7,7 @@ Tailwind CSS 4.
 
 Páginas:
 
-- `/`: inicio, destacados, beneficios, compatibilidad, mayoreo y ubicación;
+- `/`: inicio, destacados, beneficios, respaldo de compra, mayoreo y ubicación;
 - `/productos`: catálogo, búsqueda, filtros y paginación;
 - `/productos/[slug]`: ficha dinámica con metadatos y 404 real.
 
@@ -21,7 +21,7 @@ compatibilidad que resuelve el producto por su repositorio.
 2. hero;
 3. beneficios;
 4. productos destacados;
-5. compatibilidad;
+5. respaldo y atención humana;
 6. mayoreo;
 7. ubicación;
 8. canal de WhatsApp;
@@ -33,7 +33,9 @@ El orden debe existir en el árbol React; no se reordena el DOM después de carg
 
 - Render inicial en servidor para contenido y SEO.
 - Estado de búsqueda/filtro/página reflejado en query params compartibles.
-- 24 productos por defecto; opciones hasta 48.
+- 8 productos por página en la vista; la API conserva un máximo de 48.
+- La paginación permite saltar directamente entre números de página y usa
+  elipsis cuando el catálogo tiene muchas páginas.
 - Búsqueda por SKU, nombre, descripción y categoría en servidor.
 - Filtros por categorías provenientes de la base.
 - Paginación accesible con URL real.
@@ -58,6 +60,7 @@ Nunca se descargan 5,000 productos para filtrar en JavaScript.
 - categoría y estado público;
 - precios regular, dúo y mayorista;
 - variantes activas;
+- las variantes de talla no se muestran en productos de la categoría `cascos`;
 - cantidad y CTA;
 - aviso de confirmación humana;
 - relacionados limitados.
@@ -97,6 +100,10 @@ contenido, cierre con Escape, retorno de foco, bloqueo de fondo y nombre
 accesible.
 
 ## Formularios
+
+El formulario mayorista no permite elegir asesor. Temporalmente prepara la
+solicitud para el canal general; la asignación automática entre asesores
+mayoristas queda pendiente de definir e implementar.
 
 Compatibilidad:
 
@@ -138,6 +145,9 @@ El navegador envía consulta limitada; el servidor recupera máximo 10 productos
 - no indexar endpoints ni rutas internas.
 
 ## Responsive y accesibilidad
+
+La sección de ubicación integra un mapa de Google Maps con título accesible,
+carga diferida y enlace externo alternativo.
 
 Anchos de validación obligatorios: 360, 768 y 1440 px.
 

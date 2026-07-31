@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { whatsappUrl } from "@/config/site";
@@ -13,6 +14,7 @@ const emptyCart: ResolvedCart = {
   totalCents: 0,
   totalItems: 0,
   pricedAt: "",
+  recommendations: [],
 };
 
 type CartResolution = {
@@ -263,6 +265,39 @@ export function CartDrawer() {
                   </article>
                 ))}
               </div>
+              {resolved.recommendations.length ? (
+                <section
+                  className="cart-recommendations"
+                  aria-labelledby="cart-recommendations-title"
+                >
+                  <h3 id="cart-recommendations-title">CLIENTES TAMBIÉN COMBINARON CON</h3>
+                  <div>
+                    {resolved.recommendations.map((product) => (
+                      <Link
+                        key={product.productId}
+                        href={`/productos/${product.slug}`}
+                        onClick={closeAndReset}
+                      >
+                        {product.imageUrl ? (
+                          <Image
+                            src={product.imageUrl}
+                            alt={product.imageAlt}
+                            width={54}
+                            height={54}
+                            loading="lazy"
+                          />
+                        ) : (
+                          <i aria-hidden>MM</i>
+                        )}
+                        <span>
+                          {product.name}
+                          <strong>Desde {formatHnl(product.priceCents)} →</strong>
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
             </>
           )}
         </div>

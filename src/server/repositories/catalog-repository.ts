@@ -7,6 +7,7 @@ import type {
 } from "../../features/catalog/domain/catalog-schema";
 import { publicCatalogProductSchema } from "../../features/catalog/domain/catalog-schema";
 import { MAX_PRODUCT_ID } from "../../features/catalog/domain/catalog-limits";
+import { getPublicProductVariants } from "../../features/catalog/domain/product-variants";
 import { getPrismaClient } from "../database/client";
 import { Prisma, type PrismaClient } from "../../generated/prisma/client";
 
@@ -157,7 +158,7 @@ function toPublicProduct(record: ProductRecord): PublicCatalogProduct {
     featured: record.featured,
     compareAtPriceCents: record.compareAtPriceCents,
     badge: record.badge,
-    variants: record.variants,
+    variants: getPublicProductVariants(record.category.slug, record.variants),
     prices: record.prices,
     images: record.images,
     sourceUpdatedAt: record.sourceUpdatedAt.toISOString(),

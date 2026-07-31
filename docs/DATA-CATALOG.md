@@ -54,6 +54,8 @@ la cotización.
 ## Variantes
 
 - Un producto con variantes requiere seleccionar una activa.
+- Las variantes `SIZE` de la categoría `cascos` no forman parte del producto
+  público ni se solicitan en la ficha o el carrito; otras variantes se conservan.
 - Cada `productId + variant` (código de variante) crea una línea distinta.
 - La etiqueta visible no reemplaza al código estable.
 - Una variante retirada invalida esa línea y pide al cliente elegir otra.
@@ -72,7 +74,7 @@ Entrada:
 - texto de búsqueda limitado;
 - categoría por slug;
 - página positiva;
-- tamaño 24 por defecto, máximo 48;
+- tamaño 8 en la vista pública, máximo 48 en el contrato del repositorio;
 - orden dentro de una lista permitida.
 
 Salida:

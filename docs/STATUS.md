@@ -1,6 +1,6 @@
 # Estado actual
 
-Última actualización documental: **2026-07-30**, zona horaria de Honduras.
+Última actualización documental: **2026-07-31**, zona horaria de Honduras.
 
 ## Resumen
 
@@ -21,10 +21,10 @@
 
 | Verificación                    | Evidencia local más reciente                                        |
 | ------------------------------- | ------------------------------------------------------------------- |
-| pruebas unitarias               | candidata: 29 archivos, 108/108 pruebas                             |
-| E2E                             | candidata: 100 total, 85 pasaron, 15 omitidos, 0 fallos             |
+| pruebas unitarias               | candidata: 30 archivos, 110/110 pruebas                             |
+| E2E                             | candidata: 96 total, 81 pasaron, 15 omitidos, 0 fallos              |
 | carga local con 5,000 productos | candidata: 100 páginas + 30 búsquedas, 0 errores                    |
-| latencia de carga local         | candidata: p95 página 397.4 ms; búsqueda 441.1 ms                   |
+| latencia de carga local         | candidata: p95 página 371.4 ms; búsqueda 380.0 ms                   |
 | Lighthouse móvil                | candidata: 93 rendimiento, 100 accesibilidad, 96 prácticas, 100 SEO |
 | lint y TypeScript               | pasaron en la comprobación local más reciente                       |
 | `npm run validate` integrado    | pasó; build aislado Next.js 16.2.12, no build productivo            |
@@ -61,7 +61,8 @@ desplegable.
 - Guardia de sincronización completa por mínimo y caída porcentual; el override
   manual exige motivo firmado y queda en el historial.
 - Imágenes WebP/AVIF en almacenamiento/CDN, nunca como binarios MySQL.
-- Catálogo paginado de 24–48 resultados y pool máximo de ocho conexiones.
+- Catálogo visible paginado de 8 resultados, API con máximo de 48 y pool máximo
+  de ocho conexiones.
 - MotoBot recibe como máximo 10 productos relevantes.
 - Carrito local y WhatsApp; sin login, pago u orden persistida.
 - Sin NestJS, microservicios, Redis, Docker, Kubernetes ni Elasticsearch en esta
@@ -74,6 +75,8 @@ Existe código y cobertura local para:
 - inicio, catálogo, categorías desde repositorio, búsqueda y ficha dinámica;
 - 404 real, metadatos, Open Graph, sitemap y datos estructurados;
 - carrito v3, variantes, niveles 1/2/10 y recálculo en servidor;
+- catálogo público sin variantes de talla para cascos; otras opciones y
+  categorías conservan su comportamiento de variantes;
 - compatibilidad, mayoreo y salida a WhatsApp sin persistir órdenes o leads;
 - MotoBot con contexto limitado, salida estructurada, límites y handoff;
 - Prisma/MySQL, índices, pool, staging, nonces, mutex e identidades históricas;
@@ -109,6 +112,9 @@ El prototipo raíz obsoleto fue retirado. Sigue recuperable desde el commit Git
 `ee96a20`; `.data/` y `assets/catalog/` son muestras locales ignoradas.
 
 ## Pendientes para producción
+
+- Definir el plan de asignación automática y equitativa de solicitudes entre
+  asesores mayoristas; el formulario ya no solicita un asesor preferido.
 
 1. Aplicar las cuatro migraciones Prisma, incluido `ProductIdentity`, en MySQL
    limpio y en una copia existente.

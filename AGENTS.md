@@ -121,8 +121,8 @@ heredado durante la migración. No deben convertirse en dependencias nuevas.
   navegador.
 - El carrito vive en `localStorage`; no crea una orden.
 - “Finalizar” construye un mensaje de WhatsApp y una persona confirma la venta.
-- El catálogo entrega entre 24 y 48 productos por página; nunca los 5,000 en una
-  sola respuesta.
+- La vista del catálogo entrega 8 productos por página; la API nunca admite más
+  de 48 ni entrega los 5,000 en una sola respuesta.
 
 ## 5. Reglas de datos y sincronización
 

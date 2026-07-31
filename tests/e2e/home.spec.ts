@@ -13,13 +13,13 @@ test.describe("inicio público", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: /qué le hace falta a tu moto/i,
+        name: /equipate para cada ruta/i,
       }),
     ).toBeVisible();
     await expect(page.getByRole("region", { name: /beneficios de motomanía/i })).toBeVisible();
     await expect(page.getByRole("heading", { name: /productos destacados/i })).toBeVisible();
 
-    await page.getByRole("link", { name: /explorar catálogo/i }).click();
+    await page.getByRole("link", { name: /ver catálogo completo/i }).click();
     await expect(page).toHaveURL(/\/productos$/);
     await expect(
       page.getByRole("heading", {

@@ -148,7 +148,7 @@ duplican índices “por si acaso”.
 
 ## Consultas públicas
 
-- Listado paginado: 24 por defecto, máximo 48.
+- Listado visible: 8 por página; máximo 48 por consulta del repositorio.
 - Detalle: por `slug` único y estado visible.
 - Destacados: límite pequeño y orden estable.
 - Búsqueda de MotoBot: máximo 10.

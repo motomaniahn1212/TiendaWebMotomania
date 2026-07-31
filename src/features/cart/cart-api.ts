@@ -22,4 +22,12 @@ export type ResolvedCart = {
   totalCents: number;
   totalItems: number;
   pricedAt: string;
+  recommendations: Array<{
+    productId: number;
+    slug: string;
+    name: string;
+    priceCents: number;
+    imageUrl: string | null;
+    imageAlt: string;
+  }>;
 };

@@ -1,4 +1,5 @@
 import type { PublicCatalogProduct } from "@/features/catalog/domain/catalog-schema";
+import { getPublicProductVariants } from "@/features/catalog/domain/product-variants";
 
 const now = "2026-07-30T00:00:00.000Z";
 
@@ -9,6 +10,7 @@ function demoProduct(
 ): PublicCatalogProduct {
   return {
     ...input,
+    variants: getPublicProductVariants(input.category.slug, input.variants),
     status: "ACTIVE",
     availability: "ON_REQUEST",
     featured: input.featured ?? true,
@@ -95,7 +97,13 @@ const baseDemoProducts: PublicCatalogProduct[] = [
     category: { slug: "guantes", name: "Guantes" },
     compareAtPriceCents: 109_500,
     badge: "-18%",
-    variants: [],
+    variants: ["M", "L", "XL"].map((size, position) => ({
+      code: size,
+      label: size,
+      type: "SIZE" as const,
+      availability: "ON_REQUEST" as const,
+      position,
+    })),
     prices: [
       { tier: "REGULAR", minQuantity: 1, unitPriceCents: 89_500 },
       { tier: "DUO", minQuantity: 2, unitPriceCents: 82_500 },
@@ -292,15 +300,16 @@ const generatedProducts: PublicCatalogProduct[] = Array.from(
       featured: false,
       compareAtPriceCents: null,
       badge: null,
-      variants: hasSizes
-        ? ["M", "L", "XL"].map((size, position) => ({
-            code: size,
-            label: size,
-            type: "SIZE" as const,
-            availability: "ON_REQUEST" as const,
-            position,
-          }))
-        : [],
+      variants:
+        hasSizes && category.slug !== "cascos"
+          ? ["M", "L", "XL"].map((size, position) => ({
+              code: size,
+              label: size,
+              type: "SIZE" as const,
+              availability: "ON_REQUEST" as const,
+              position,
+            }))
+          : [],
       prices: [
         { tier: "REGULAR", minQuantity: 1, unitPriceCents: regularPrice },
         {

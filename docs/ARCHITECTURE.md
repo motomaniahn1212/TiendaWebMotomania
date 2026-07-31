@@ -66,7 +66,7 @@ Rutas principales:
 /api/internal/catalog-sync/* sincronización privada firmada
 ```
 
-El catálogo devuelve 24 productos por defecto y admite hasta 48. La página
+La vista del catálogo devuelve 8 productos por página y la API admite hasta 48. La página
 principal carga destacados; nunca descarga los 5,000 productos.
 
 Las APIs públicas aplican una cuota por cliente y un circuito global en memoria

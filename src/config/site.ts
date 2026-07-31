@@ -12,6 +12,8 @@ export const siteConfig = {
     short: "Barrio El Centro, Honduras",
     full: "1 y 2 calle, 7 avenida, edificio Trejo Merlo, frente a Vogue",
     maps: "https://www.google.com/maps/search/?api=1&query=Motomania%20Honduras%20Barrio%20El%20Centro",
+    mapsEmbed:
+      "https://www.google.com/maps?q=Motomania%20Honduras%20Barrio%20El%20Centro&output=embed",
     arrivalVideo: "https://www.tiktok.com/@motomaniahn/video/7616797428607503624",
   },
   schedule: [

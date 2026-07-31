@@ -100,6 +100,7 @@ async function resolveCartRequest(request: Request, rateLimit: RateLimitDecision
   const productIds = [...new Set(parsed.data.lines.map((line) => line.productId))];
   const currentProducts = await repository.findByIds(productIds);
   const assessedLines = assessCartLines(parsed.data.lines, currentProducts);
+  const suggestedProducts = await repository.list({ page: 1, pageSize: 8, featured: true });
   const items: ResolvedCartItem[] = assessedLines.map((assessment) => {
     const { line, product, selectedVariant, valid, validProductQuantity } = assessment;
     if (!product) {
@@ -159,6 +160,20 @@ async function resolveCartRequest(request: Request, rateLimit: RateLimitDecision
     totalCents: items.reduce((total, item) => total + item.subtotalCents, 0),
     totalItems: items.reduce((total, item) => total + item.quantity, 0),
     pricedAt: new Date().toISOString(),
+    recommendations: suggestedProducts.items
+      .filter((product) => !productIds.includes(product.id))
+      .slice(0, 3)
+      .map((product) => {
+        const image = smallestCatalogImage(product.images);
+        return {
+          productId: product.id,
+          slug: product.slug,
+          name: product.name,
+          priceCents: product.prices[0]?.unitPriceCents ?? 0,
+          imageUrl: image?.url ?? null,
+          imageAlt: image?.altText ?? product.name,
+        };
+      }),
   };
 
   return NextResponse.json(resolved, {

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
-import { siteConfig, whatsappUrl } from "@/config/site";
+import { whatsappUrl } from "@/config/site";
 
 export function WholesaleForm() {
   const [status, setStatus] = useState("");
@@ -12,10 +12,7 @@ export function WholesaleForm() {
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
     const data = new FormData(form);
-    const advisor = siteConfig.wholesaleAdvisors.find((item) => item.phone === data.get("advisor"));
-    if (!advisor) return;
-
-    const message = `Hola ${advisor.name}, quiero solicitar una cotización mayorista en Motomanía.
+    const message = `Hola, quiero solicitar una cotización mayorista en Motomanía.
 
 Nombre: ${data.get("name")}
 Negocio: ${data.get("business")}
@@ -26,7 +23,7 @@ Cantidad aproximada: ${data.get("quantity")}
 Detalle: ${data.get("details") || "Sin detalle adicional"}`;
 
     setStatus("Abrimos WhatsApp con tus datos listos para enviar.");
-    window.open(whatsappUrl(message, advisor.phone), "_blank", "noopener,noreferrer");
+    window.open(whatsappUrl(message), "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -78,19 +75,6 @@ Detalle: ${data.get("details") || "Sin detalle adicional"}`;
           <option>21 a 50 unidades</option>
           <option>51 a 100 unidades</option>
           <option>Más de 100 unidades</option>
-        </select>
-      </div>
-      <div className="full-field">
-        <label htmlFor="wholesale-advisor">Asesor preferido</label>
-        <select id="wholesale-advisor" name="advisor" required defaultValue="">
-          <option value="" disabled>
-            Seleccioná un asesor
-          </option>
-          {siteConfig.wholesaleAdvisors.map((advisor) => (
-            <option key={advisor.phone} value={advisor.phone}>
-              {advisor.name} · Mayoreo
-            </option>
-          ))}
         </select>
       </div>
       <div className="full-field">

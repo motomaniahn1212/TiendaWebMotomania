@@ -174,6 +174,14 @@ la revisión de arquitectura: **2026-07-30**.
   limitador compartido o una protección equivalente del proveedor antes de
   considerarlo coordinado.
 
+## ADR-030 — Ocho productos visibles por página
+
+- **Estado:** aceptada.
+- **Decisión:** la vista pública muestra 8 productos por página; el repositorio
+  conserva el máximo de 48 por consulta.
+- **Consecuencia:** hay menos desplazamiento por página y más enlaces de
+  paginación cuando se conecte el catálogo completo.
+
 ## ADR históricas o reemplazadas
 
 | ADR                                | Estado actual                                                |

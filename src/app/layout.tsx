@@ -63,8 +63,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       lang="es-HN"
       className={`${barlow.variable} ${barlowCondensed.variable}`}
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
     >
-      <body>
+      <body suppressHydrationWarning>
         <a className="skip-link" href="#contenido">
           Saltar al contenido
         </a>

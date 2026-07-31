@@ -19,7 +19,7 @@ módulos `server-only` pueden importar Prisma, OpenAI, validadores HMAC o secret
 | `/api/health`       | GET    | salud sin secretos                    |
 
 Las páginas consultan el repositorio en el servidor. `/productos` acepta búsqueda,
-categoría y página en query params; usa 24 productos por defecto y nunca más de 48.
+categoría y página en query params; la vista usa 8 productos y la API nunca más de 48.
 
 `GET /api/products` expone el mismo contrato público para carga controlada y
 consumidores aprobados. Acepta `q`, `category`, `page` y `pageSize`; rechaza

@@ -29,6 +29,18 @@ function productUrl(input: { q: string; category: string; page?: number }) {
   return query ? `/productos?${query}` : "/productos";
 }
 
+function paginationItems(current: number, total: number): Array<number | "ellipsis"> {
+  if (total <= 7) return Array.from({ length: total }, (_, index) => index + 1);
+  const visible = new Set([1, total, current - 2, current - 1, current, current + 1, current + 2]);
+  const pages = [...visible].filter((page) => page >= 1 && page <= total).sort((a, b) => a - b);
+  const items: Array<number | "ellipsis"> = [];
+  pages.forEach((page, index) => {
+    if (index > 0 && page - pages[index - 1]! > 1) items.push("ellipsis");
+    items.push(page);
+  });
+  return items;
+}
+
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
   const params = await searchParams;
   const query = firstSearchParam(params.q).trim().slice(0, 100);
@@ -40,7 +52,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const [result, databaseCategories] = await Promise.all([
     repository.list({
       page,
-      pageSize: 24,
+      pageSize: 8,
       search: query || undefined,
       categorySlug: category || undefined,
     }),
@@ -129,9 +141,24 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             >
               ← ANTERIOR
             </Link>
-            <span>
-              PÁGINA {result.page} DE {result.totalPages}
-            </span>
+            <div className="pagination-numbers">
+              {paginationItems(result.page, result.totalPages).map((item, index) =>
+                item === "ellipsis" ? (
+                  <span key={`ellipsis-${index}`} aria-hidden>
+                    …
+                  </span>
+                ) : (
+                  <Link
+                    key={item}
+                    href={productUrl({ q: query, category, page: item })}
+                    aria-current={item === result.page ? "page" : undefined}
+                    aria-label={`Página ${item}`}
+                  >
+                    {item}
+                  </Link>
+                ),
+              )}
+            </div>
             <Link
               aria-disabled={result.page >= result.totalPages}
               tabIndex={result.page >= result.totalPages ? -1 : undefined}

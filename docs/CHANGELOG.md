@@ -3,6 +3,114 @@
 Este archivo registra entregas materiales. No incluye secretos ni cada ajuste
 menor.
 
+## 2026-07-31 — Validación de la entrega local
+
+- actualizadas las pruebas E2E para los textos y productos vigentes;
+- validada la suite completa en Chromium, Firefox, WebKit y perfil móvil: 81
+  pruebas pasaron y 15 omisiones previstas, sin fallos;
+- validada la carga local del catálogo: 100 páginas y 30 búsquedas con 0
+  errores.
+
+## 2026-07-31 — Productos complementarios en el carrito
+
+- añadida la sección “Clientes también combinaron con” con hasta tres productos
+  públicos que no están ya en el carrito;
+- cada sugerencia enlaza a su ficha y muestra el precio inicial recalculado desde
+  el catálogo público.
+- convertidas las sugerencias en tarjetas pequeñas con miniatura, nombre y precio.
+
+## 2026-07-31 — Catálogo de ocho productos por página
+
+- reducida la vista pública de 24 a 8 productos por página;
+- conservado el máximo técnico de 48 resultados por consulta y la paginación por
+  URL para búsqueda y categorías.
+- añadidos números enlazables para saltar directamente entre páginas.
+
+## 2026-07-31 — Búsqueda móvil sin columna vacía
+
+- corregida la cuadrícula de búsqueda para reservar el botón de limpiar solo
+  cuando existe una consulta;
+- ajustado el ancho del botón de envío y del texto en pantallas pequeñas.
+
+## 2026-07-31 — Íconos de redes sociales
+
+- añadidos íconos SVG locales para Instagram, TikTok y Facebook en los botones
+  del pie de página móvil, sin dependencias externas.
+- reemplazado el carácter de enlace externo que iOS convertía en emoji por un
+  ícono SVG consistente.
+
+## 2026-07-31 — Carrusel promocional del inicio
+
+- convertido el hero en un carrusel provisional de tres promociones con cambio
+  automático cada cinco segundos y controles manuales;
+- añadidas transiciones suaves y respeto por `prefers-reduced-motion`;
+- preparada la estructura para reemplazar después imágenes y campañas.
+- incorporados tres fondos provisionales diferentes generados para cascos,
+  accesorios y mayoreo, sin texto ni marcas incrustadas.
+
+## 2026-07-31 — Pie de página móvil compacto
+
+- reorganizados navegación, ubicación, horarios y redes sociales para evitar el
+  apilado excesivo en pantallas pequeñas;
+- reducido el logo y añadido espacio inferior seguro para que MotoBot no cubra
+  el cierre del pie.
+- corregido el lienzo transparente del logo con una altura de recorte fija y
+  reducidos los espacios verticales entre bloques.
+
+## 2026-07-31 — Franja de novedades responsive
+
+- simplificada y centrada la franja verde de ofertas, novedades y rutas;
+- ajustado el tamaño y espaciado tipográfico para evitar texto cortado en móvil.
+
+## 2026-07-31 — Mapa de Google en ubicación
+
+- reemplazado el gráfico editorial de dirección por un mapa embebido de Google
+  Maps con carga diferida;
+- conservados los accesos externos para abrir Maps y ver el video de llegada.
+
+## 2026-07-31 — Formulario mayorista sin asesor preferido
+
+- retirado el selector manual de asesor del formulario mayorista;
+- dirigida temporalmente la solicitud al canal general de WhatsApp;
+- registrada como pendiente la futura asignación automática entre asesores.
+
+## 2026-07-31 — Rediseño visual de MotoBot
+
+- aligerado el panel con encabezado blanco, acento rojo, fondo de conversación
+  suave, burbujas más legibles y un compositor compacto;
+- ocultado el botón flotante mientras el diálogo está abierto para evitar dos
+  controles superpuestos en móvil;
+- actualizado el ejemplo del campo para no sugerir talla de casco.
+
+## 2026-07-31 — Vista interactiva en red local
+
+- añadida una allowlist de orígenes de desarrollo configurable para permitir
+  hidratación y carrito al revisar la interfaz desde un celular en la misma red;
+- ignoradas exclusivamente las diferencias de atributos añadidos al `body` por
+  extensiones del navegador, sin silenciar diferencias dentro de componentes;
+- aplicada la misma excepción superficial al elemento `html` para atributos de
+  control remoto añadidos por navegadores móviles durante la vista local;
+- cubiertos los formularios de búsqueda donde el navegador remoto añade
+  identificadores efímeros antes de la hidratación.
+- la allowlist permanece vacía por defecto y no modifica la barrera que prohíbe
+  el catálogo demo en URLs públicas.
+
+## 2026-07-31 — Sección de respaldo sin formulario
+
+- reemplazado el cuestionario de compatibilidad del inicio por una sección
+  editorial de confianza, servicio, precios por cantidad y atención humana;
+- añadidos accesos directos al catálogo y al asesor por WhatsApp;
+- actualizado el menú, el pie y la cobertura E2E para el nuevo bloque.
+
+## 2026-07-31 — Cascos sin selector de talla
+
+- ocultadas las variantes `SIZE` de los cascos en el catálogo público, incluida
+  la ficha, la tarjeta y la validación del carrito;
+- conservadas las opciones de color u otro tipo y el soporte de tallas para las
+  demás categorías;
+- actualizado el catálogo demo y trasladada la cobertura E2E de variantes a
+  guantes.
+
 ## 2026-07-30 — Endurecimiento final de sync, identidad y APIs
 
 - hecho reanudable el sincronizador con `requestId` determinista, lotes de hasta

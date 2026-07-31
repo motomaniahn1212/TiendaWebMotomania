@@ -20,6 +20,11 @@ Producción siempre usa `false`.
 
 ## Primer inicio
 
+Para revisar temporalmente la interfaz desde otro dispositivo de la misma red,
+el servidor puede escuchar en `0.0.0.0` y `DEV_ALLOWED_ORIGINS` debe contener
+únicamente la IP LAN explícita usada por ese dispositivo. Esta opción es solo de
+desarrollo y no autoriza un catálogo demo en una URL pública.
+
 ```powershell
 npm install
 Copy-Item .env.example .env.local

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
 export function SiteFooter() {
@@ -16,14 +17,14 @@ export function SiteFooter() {
           />
           <p>Equipamiento, accesorios y repuestos para vivir la moto.</p>
         </div>
-        <div>
+        <div className="footer-shop">
           <strong>TIENDA</strong>
           <Link href="/productos">Productos</Link>
-          <Link href="/#compatibilidad">Para tu moto</Link>
+          <Link href="/#respaldo">Nuestro respaldo</Link>
           <Link href="/#mayoreo">Ventas al por mayor</Link>
           <Link href="/#ubicacion">Ubicación</Link>
         </div>
-        <div>
+        <div className="footer-visit">
           <strong>VISITANOS</strong>
           <p>
             {siteConfig.address.full}
@@ -38,11 +39,18 @@ export function SiteFooter() {
             </p>
           ))}
         </div>
-        <div>
+        <div className="footer-social">
           <strong>SEGUINOS</strong>
           {siteConfig.socials.map((social) => (
             <a key={social.label} href={social.href} target="_blank" rel="noreferrer">
-              {social.label} ↗
+              <Image
+                src={`/social/${social.label.toLowerCase()}.svg`}
+                alt=""
+                width={18}
+                height={18}
+                aria-hidden
+              />
+              {social.label} <ExternalLink aria-hidden />
             </a>
           ))}
         </div>

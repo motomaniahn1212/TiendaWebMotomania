@@ -9,7 +9,7 @@ import { siteConfig } from "@/config/site";
 
 const navigation = [
   { label: "Productos", href: "/#productos" },
-  { label: "Para tu moto", href: "/#compatibilidad" },
+  { label: "Nuestro respaldo", href: "/#respaldo" },
   { label: "Mayoreo", href: "/#mayoreo" },
   { label: "Ubicación", href: "/#ubicacion" },
 ];
@@ -68,7 +68,7 @@ export function SiteHeader() {
           />
         </Link>
 
-        <form action="/productos" className="header-search">
+        <form action="/productos" className="header-search" suppressHydrationWarning>
           <label className="sr-only" htmlFor="header-search">
             Buscar productos
           </label>
@@ -106,7 +106,7 @@ export function SiteHeader() {
         aria-label="Navegación móvil"
         hidden={!menuOpen}
       >
-        <form action="/productos">
+        <form action="/productos" suppressHydrationWarning>
           <label className="sr-only" htmlFor="mobile-search">
             Buscar productos
           </label>

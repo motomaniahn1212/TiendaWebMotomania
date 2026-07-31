@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 
+const allowedDevOrigins = process.env.DEV_ALLOWED_ORIGINS?.split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -17,6 +21,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  ...(allowedDevOrigins?.length ? { allowedDevOrigins } : {}),
   images: {
     formats: ["image/avif", "image/webp"],
   },

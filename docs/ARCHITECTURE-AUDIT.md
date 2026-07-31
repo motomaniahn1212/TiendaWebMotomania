@@ -49,7 +49,7 @@ reales muestran que la relevancia o latencia no cumplen la puerta.
 ## Límites que hacen viable la solución
 
 - la página principal consulta destacados, no el catálogo completo;
-- los listados entregan 24 productos por defecto y nunca más de 48;
+- la vista entrega 8 productos por página y la API nunca más de 48;
 - las fichas son dinámicas y cacheables;
 - la réplica contiene solo datos públicos;
 - las imágenes son archivos externos y MySQL conserva metadatos;
