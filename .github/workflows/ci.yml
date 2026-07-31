@@ -91,7 +91,7 @@ jobs:
 
       - name: Conservar evidencia E2E si falla
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: playwright-evidence
           path: |
@@ -149,7 +149,7 @@ jobs:
 
       - name: Conservar log del servidor si falla
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: load-server-log
           path: ${{ runner.temp }}/motomania-server.log
@@ -186,7 +186,7 @@ jobs:
 
       - name: Conservar reporte si falla
         if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: lighthouse-evidence
           path: test-results/lighthouse-report.json
